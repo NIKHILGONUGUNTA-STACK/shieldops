@@ -135,4 +135,29 @@ describe('OverviewComponent', () => {
     expect(component.calculateAnomalyRatio(mockOverviewData)).toBe('5.8');
     expect(component.calculateAnomalyRatioNumber(mockOverviewData)).toBe(6);
   });
+
+  it('should generate scrollable calendar months starting strictly from Oct 2026 with future days blocked', () => {
+    apiSpy.getOverview.and.returnValue(of(mockOverviewData));
+    fixture = TestBed.createComponent(OverviewComponent);
+    component = fixture.componentInstance;
+
+    const months = component.getCalendarMonths(mockOverviewData);
+    expect(months.length).toBe(3);
+    expect(months[0].monthKey).toBe('2026-10');
+    expect(months[0].label).toBe('October 2026');
+    expect(months[1].monthKey).toBe('2026-11');
+    expect(months[1].label).toBe('November 2026');
+    expect(months[2].monthKey).toBe('2026-12');
+    expect(months[2].label).toBe('December 2026');
+
+    // Nov 30 should be future-blocked
+    const novCurrentMonthCells = months[1].cells.filter(c => c.isCurrentMonth);
+    const nov30 = novCurrentMonthCells.find(c => c.dayNumber === 30);
+    expect(nov30?.isFutureBlocked).toBeTrue();
+
+    // All Dec days should be future-blocked
+    const decCurrentMonthCells = months[2].cells.filter(c => c.isCurrentMonth);
+    expect(decCurrentMonthCells.length).toBe(31);
+    expect(decCurrentMonthCells.every(c => c.isFutureBlocked)).toBeTrue();
+  });
 });

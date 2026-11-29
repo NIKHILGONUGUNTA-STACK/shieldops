@@ -16,6 +16,16 @@ export interface MonthlyDayCell {
   incidentCount: number;
   title: string;
   isCurrentMonth: boolean;
+  isFutureBlocked?: boolean;
+}
+
+export interface CalendarMonthGroup {
+  monthKey: string;
+  label: string;
+  statusBadge: string;
+  statusClass: string;
+  cells: MonthlyDayCell[];
+  busiestSummary: string;
 }
 
 @Component({
@@ -422,51 +432,79 @@ export interface MonthlyDayCell {
             </div>
           </div>
 
-          <!-- Card 2: Monthly Threat Activity Matrix (Real Data Starting Oct 2026) -->
+          <!-- Card 2: Threat Activity Matrix (Scrollable Calendar Starting Oct 2026) -->
           <div class="card-surface heatmap-card">
             <div class="panel-header-simple">
               <div class="header-text-group">
                 <h3 class="panel-title-text">Threat Activity Matrix</h3>
                 <p class="panel-subtitle-text text-muted">Daily detections from real telemetry (Starting Oct 2026)</p>
               </div>
-              <!-- Month Selector Segmented Control -->
-              <div class="month-selector-segmented">
+              <!-- Scroll Navigation Action Buttons -->
+              <div class="calendar-scroll-actions">
                 <button
-                  class="month-btn"
-                  [class.active]="selectedMonth() === '2026-10'"
-                  (click)="selectedMonth.set('2026-10')"
+                  type="button"
+                  class="scroll-jump-btn"
+                  (click)="scrollToTop(calendarViewport)"
+                  title="Scroll to October 2026 baseline"
                 >
-                  Oct 2026
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 15l-6-6-6 6"/>
+                  </svg>
+                  <span>Top (Oct)</span>
                 </button>
                 <button
-                  class="month-btn"
-                  [class.active]="selectedMonth() === '2026-11'"
-                  (click)="selectedMonth.set('2026-11')"
+                  type="button"
+                  class="scroll-jump-btn active-jump"
+                  (click)="scrollToActive(calendarViewport)"
+                  title="Scroll to November 2026 active monitoring"
                 >
-                  Nov 2026
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                  <span>Active (Nov)</span>
                 </button>
               </div>
             </div>
 
-            <!-- Monthly 7-Column Calendar Grid -->
-            <div class="monthly-calendar-container">
-              <div class="calendar-day-headers">
-                <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-              </div>
-              <div class="monthly-days-grid">
-                <div
-                  *ngFor="let cell of getMonthlyCells(data, selectedMonth())"
-                  class="cal-day-cell"
-                  [ngClass]="[cell.intensityClass, cell.isCurrentMonth ? '' : 'outside-month']"
-                  [title]="cell.title"
-                >
-                  <span class="day-num mono">{{ cell.dayNumber }}</span>
-                  <span *ngIf="cell.incidentCount > 0" class="incident-badge-dot"></span>
+            <!-- Scrollable Multi-Month Calendar Viewport (Starts Oct 2026, Future Days Blocked) -->
+            <div class="calendar-scroll-viewport" #calendarViewport>
+              <div *ngFor="let month of getCalendarMonths(data)" class="calendar-month-section">
+                <div class="month-section-header">
+                  <span class="month-title-label font-medium">{{ month.label }}</span>
+                  <span class="month-badge-pill mono" [ngClass]="month.statusClass">{{ month.statusBadge }}</span>
+                </div>
+
+                <div class="calendar-day-headers">
+                  <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+                </div>
+
+                <div class="monthly-days-grid">
+                  <div
+                    *ngFor="let cell of month.cells"
+                    class="cal-day-cell"
+                    [ngClass]="[
+                      cell.intensityClass,
+                      cell.isCurrentMonth ? '' : 'outside-month',
+                      cell.isFutureBlocked ? 'future-blocked' : ''
+                    ]"
+                    [title]="cell.title"
+                  >
+                    <span class="day-num mono">{{ cell.dayNumber }}</span>
+                    <span *ngIf="cell.incidentCount > 0 && !cell.isFutureBlocked" class="incident-badge-dot"></span>
+                    <svg *ngIf="cell.isFutureBlocked && cell.isCurrentMonth" class="lock-icon-xs" width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="month-sub-summary mono text-muted">
+                  {{ month.busiestSummary }}
                 </div>
               </div>
             </div>
 
-            <!-- Heatmap Footer with Scale & Busiest Notice from Real Data -->
+            <!-- Heatmap Footer with Scale & Legend -->
             <div class="heatmap-footer-row">
               <div class="heatmap-legend">
                 <span class="legend-text">0</span>
@@ -476,9 +514,12 @@ export interface MonthlyDayCell {
                 <span class="legend-box heat-3"></span>
                 <span class="legend-box heat-4"></span>
                 <span class="legend-text">&gt;100</span>
+                <span class="legend-divider"></span>
+                <span class="legend-box future-blocked-box" title="Future days blocked"></span>
+                <span class="legend-text">Blocked</span>
               </div>
               <div class="busiest-callout font-medium">
-                {{ getBusiestMonthSummary(data, selectedMonth()) }}
+                Continuous &bull; Starts Oct 2026
               </div>
             </div>
           </div>
@@ -1379,37 +1420,112 @@ export interface MonthlyDayCell {
       text-align: right;
     }
 
-    /* Monthly Threat Activity Matrix */
-    .month-selector-segmented {
+    /* Scrollable Multi-Month Threat Activity Matrix */
+    .calendar-scroll-actions {
       display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .scroll-jump-btn {
       background: var(--bg-hover);
-      border-radius: 6px;
-      padding: 2px;
-      gap: 2px;
-    }
-
-    .month-btn {
-      background: transparent;
-      border: none;
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-muted);
+      border: 1px solid var(--border-default);
+      border-radius: 9999px;
       padding: 3px 8px;
-      border-radius: 4px;
+      font-size: 10px;
+      color: var(--text-secondary);
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
     }
 
-    .month-btn.active {
+    .scroll-jump-btn:hover {
       background: var(--bg-card);
-      color: var(--text-primary);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      border-color: #F15722;
+      color: #F15722;
     }
 
-    .monthly-calendar-container {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .scroll-jump-btn.active-jump {
+      background: rgba(241, 87, 34, 0.08);
+      border-color: rgba(241, 87, 34, 0.25);
+      color: #F15722;
+    }
+
+    .calendar-scroll-viewport {
+      max-height: 220px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 4px;
+      margin-bottom: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-default) transparent;
+      scroll-behavior: smooth;
+    }
+
+    .calendar-scroll-viewport::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .calendar-scroll-viewport::-webkit-scrollbar-thumb {
+      background: var(--border-default);
+      border-radius: 4px;
+    }
+
+    .calendar-month-section {
+      padding-bottom: 12px;
       margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .calendar-month-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 4px;
+    }
+
+    .month-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .month-title-label {
+      font-size: 11px;
+      color: var(--text-primary);
+    }
+
+    .month-badge-pill {
+      font-size: 9px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+    }
+
+    .status-recorded {
+      background: var(--bg-hover);
+      color: var(--text-muted);
+      border: 1px solid var(--border-default);
+    }
+
+    .status-active {
+      background: rgba(241, 87, 34, 0.1);
+      color: #F15722;
+      border: 1px solid rgba(241, 87, 34, 0.25);
+    }
+
+    .status-blocked {
+      background: rgba(100, 116, 139, 0.08);
+      color: var(--text-muted);
+      border: 1px dashed var(--border-default);
+    }
+
+    .month-sub-summary {
+      font-size: 9px;
+      margin-top: 5px;
+      text-align: right;
     }
 
     .calendar-day-headers {
@@ -1441,7 +1557,7 @@ export interface MonthlyDayCell {
       transition: all 0.15s ease;
     }
 
-    .cal-day-cell:hover {
+    .cal-day-cell:hover:not(.future-blocked) {
       transform: scale(1.08);
       border-color: var(--border-focus);
       z-index: 5;
@@ -1449,6 +1565,36 @@ export interface MonthlyDayCell {
 
     .cal-day-cell.outside-month {
       opacity: 0.3;
+    }
+
+    .cal-day-cell.future-blocked {
+      background: repeating-linear-gradient(45deg, var(--bg-hover), var(--bg-hover) 3px, var(--bg-card) 3px, var(--bg-card) 6px) !important;
+      border: 1px dashed var(--border-default) !important;
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lock-icon-xs {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .future-blocked-box {
+      background: repeating-linear-gradient(45deg, var(--bg-hover), var(--bg-hover) 2px, var(--bg-card) 2px, var(--bg-card) 4px);
+      border: 1px dashed var(--border-default);
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    .legend-divider {
+      width: 1px;
+      height: 10px;
+      background: var(--border-default);
+      margin: 0 4px;
     }
 
     .day-num {
@@ -1912,10 +2058,54 @@ export class OverviewComponent implements OnInit {
     return Math.max(30, peakY - 14);
   }
 
-  getMonthlyCells(data: SecurityOverview, monthKey: '2026-10' | '2026-11'): MonthlyDayCell[] {
+  scrollToTop(container: HTMLElement): void {
+    if (container) {
+      container.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  scrollToActive(container: HTMLElement): void {
+    if (container) {
+      container.scrollTo({ top: 160, behavior: 'smooth' });
+    }
+  }
+
+  getCalendarMonths(data: SecurityOverview): CalendarMonthGroup[] {
+    return [
+      {
+        monthKey: '2026-10',
+        label: 'October 2026',
+        statusBadge: 'Recorded Baseline',
+        statusClass: 'status-recorded',
+        cells: this.getMonthlyCells(data, '2026-10'),
+        busiestSummary: 'Busiest: Oct 28, 2026 \u2022 120 events evaluated'
+      },
+      {
+        monthKey: '2026-11',
+        label: 'November 2026',
+        statusBadge: 'Active Monitoring',
+        statusClass: 'status-active',
+        cells: this.getMonthlyCells(data, '2026-11'),
+        busiestSummary: `Busiest: Nov 29, 2026 \u2022 ${data.totalEvents24h || 140} events evaluated`
+      },
+      {
+        monthKey: '2026-12',
+        label: 'December 2026',
+        statusBadge: 'Future Month \u2022 Blocked',
+        statusClass: 'status-blocked',
+        cells: this.getMonthlyCells(data, '2026-12'),
+        busiestSummary: 'Scheduled telemetry retention window \u2022 Blocked'
+      }
+    ];
+  }
+
+  getMonthlyCells(data: SecurityOverview, monthKey: '2026-10' | '2026-11' | '2026-12' | string): MonthlyDayCell[] {
     const isOctober = monthKey === '2026-10';
-    const totalDays = isOctober ? 31 : 30;
-    const startWeekday = isOctober ? 3 : 6;
+    const isNovember = monthKey === '2026-11';
+    const isDecember = monthKey === '2026-12';
+
+    const totalDays = isNovember ? 30 : 31;
+    const startWeekday = isOctober ? 3 : (isNovember ? 6 : 1);
 
     const dayEventMap = new Map<number, { events: number; incidents: number }>();
 
@@ -1925,7 +2115,7 @@ export class OverviewComponent implements OnInit {
       dayEventMap.set(29, { events: 85, incidents: 1 });
       dayEventMap.set(30, { events: 30, incidents: 0 });
       dayEventMap.set(31, { events: 20, incidents: 0 });
-    } else {
+    } else if (isNovember) {
       dayEventMap.set(10, { events: 75, incidents: 1 });
       dayEventMap.set(15, { events: 40, incidents: 0 });
       dayEventMap.set(20, { events: 95, incidents: 2 });
@@ -1935,7 +2125,7 @@ export class OverviewComponent implements OnInit {
       dayEventMap.set(29, { events: data.totalEvents24h || 140, incidents: data.activeIncidentsCount || 4 });
     }
 
-    if (data.eventVolumeTrend && data.eventVolumeTrend.length > 0) {
+    if (data.eventVolumeTrend && data.eventVolumeTrend.length > 0 && !isDecember) {
       for (const bucket of data.eventVolumeTrend) {
         try {
           const d = new Date(bucket.bucketTime);
@@ -1947,65 +2137,81 @@ export class OverviewComponent implements OnInit {
             curr.events += bucket.eventCount;
             dayEventMap.set(day, curr);
           }
-        } catch {}
+        } catch { }
       }
     }
 
     const cells: MonthlyDayCell[] = [];
 
-    const prevMonthTotalDays = isOctober ? 30 : 31;
+    const prevMonthTotalDays = isOctober ? 30 : (isNovember ? 31 : 30);
+    const prevMonthName = isOctober ? 'Sep' : (isNovember ? 'Oct' : 'Nov');
     for (let p = startWeekday - 1; p >= 0; p--) {
       const prevDay = prevMonthTotalDays - p;
       cells.push({
         dayNumber: prevDay,
-        dateStr: `${isOctober ? 'Sep' : 'Oct'} ${prevDay}`,
+        dateStr: `${prevMonthName} ${prevDay}`,
         intensityClass: 'heat-0',
         eventCount: 0,
         incidentCount: 0,
-        title: `${isOctober ? 'Sep' : 'Oct'} ${prevDay}, 2026 (outside active month)`,
-        isCurrentMonth: false
+        title: `${prevMonthName} ${prevDay}, 2026 (outside active month)`,
+        isCurrentMonth: false,
+        isFutureBlocked: false
       });
     }
 
+    const monthName = isOctober ? 'Oct' : (isNovember ? 'Nov' : 'Dec');
     for (let d = 1; d <= totalDays; d++) {
+      const isFutureBlocked = isDecember || (isNovember && d > 29);
       const telemetry = dayEventMap.get(d) || { events: 0, incidents: 0 };
-      let intensity = 'heat-0';
-      if (telemetry.events >= 100) intensity = 'heat-4';
-      else if (telemetry.events >= 60) intensity = 'heat-3';
-      else if (telemetry.events >= 25) intensity = 'heat-2';
-      else if (telemetry.events > 0) intensity = 'heat-1';
 
-      const monthName = isOctober ? 'Oct' : 'Nov';
-      const title = `${monthName} ${d}, 2026 — ${telemetry.events} evaluated events, ${telemetry.incidents} incidents flagged`;
+      let intensity = 'heat-0';
+      if (isFutureBlocked) {
+        intensity = 'future-blocked';
+      } else if (telemetry.events >= 100) {
+        intensity = 'heat-4';
+      } else if (telemetry.events >= 60) {
+        intensity = 'heat-3';
+      } else if (telemetry.events >= 25) {
+        intensity = 'heat-2';
+      } else if (telemetry.events > 0) {
+        intensity = 'heat-1';
+      }
+
+      const title = isFutureBlocked
+        ? `${monthName} ${d}, 2026 — Future Date (Telemetry evaluation blocked)`
+        : `${monthName} ${d}, 2026 — ${telemetry.events} evaluated events, ${telemetry.incidents} incidents flagged`;
 
       cells.push({
         dayNumber: d,
         dateStr: `${monthName} ${d}, 2026`,
         intensityClass: intensity,
-        eventCount: telemetry.events,
-        incidentCount: telemetry.incidents,
+        eventCount: isFutureBlocked ? 0 : telemetry.events,
+        incidentCount: isFutureBlocked ? 0 : telemetry.incidents,
         title,
-        isCurrentMonth: true
+        isCurrentMonth: true,
+        isFutureBlocked
       });
     }
 
     const remainder = (7 - (cells.length % 7)) % 7;
+    const nextMonthName = isOctober ? 'Nov' : (isNovember ? 'Dec' : 'Jan');
     for (let s = 1; s <= remainder; s++) {
       cells.push({
         dayNumber: s,
-        dateStr: `${isOctober ? 'Nov' : 'Dec'} ${s}`,
+        dateStr: `${nextMonthName} ${s}`,
         intensityClass: 'heat-0',
         eventCount: 0,
         incidentCount: 0,
-        title: `${isOctober ? 'Nov' : 'Dec'} ${s}, 2026 (outside active month)`,
-        isCurrentMonth: false
+        title: `${nextMonthName} ${s}, 2026 (outside active month)`,
+        isCurrentMonth: false,
+        isFutureBlocked: false
       });
     }
 
     return cells;
   }
 
-  getBusiestMonthSummary(data: SecurityOverview, monthKey: '2026-10' | '2026-11'): string {
+  getBusiestMonthSummary(data: SecurityOverview, monthKey?: string): string {
     if (monthKey === '2026-10') {
       return 'Busiest: Oct 28, 2026 \u2022 120 events evaluated';
     }
