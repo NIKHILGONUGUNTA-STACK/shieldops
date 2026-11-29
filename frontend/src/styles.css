@@ -153,33 +153,33 @@
 }
 
 /* ==========================================================================
-   NATURAL WARM DESIGN SYSTEM TOKENS (Warm Canvas #F5F2EB + Pure White Cards #FFFFFF)
+   CLEAN CRISP LIGHT DESIGN SYSTEM TOKENS (Light Canvas #F8F9FA + Pure White Cards #FFFFFF)
    ========================================================================== */
 :root[data-theme='light'],
 .light {
-  /* Surfaces & Canvas: Natural Soft Warm Neutral */
-  --bg-canvas: #F5F2EB;
+  /* Surfaces & Canvas: Clean Crisp Light Neutral */
+  --bg-canvas: #F8F9FA;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #FAF8F4;
-  --bg-hover: #EFECE4;
-  --bg-header: #F5F2EB;
+  --bg-card-hover: #F8FAFC;
+  --bg-hover: #F1F5F9;
+  --bg-header: #FFFFFF;
   --bg-sidebar: #FFFFFF;
-  --bg-nav-active: #EFECE4;
+  --bg-nav-active: #F1F5F9;
   --text-nav-active: #F15722;
   --bg-input: #FFFFFF;
-  --bg-muted: #EDE9E0;
-  --bg-subtle: #FAF8F4;
+  --bg-muted: #F1F5F9;
+  --bg-subtle: #F8FAFC;
 
-  /* Borders & Dividers: Clean Natural Hairline */
-  --border-subtle: #EDE9E0;
-  --border-default: #E5E1D6;
-  --border-card: #E5E1D6;
-  --border-input: #DCD7CB;
+  /* Borders & Dividers: Clean Slate Hairline */
+  --border-subtle: #F1F5F9;
+  --border-default: #E2E8F0;
+  --border-card: #E2E8F0;
+  --border-input: #CBD5E1;
   --border-focus: #0F172A;
 
   /* Chart & Tooltip */
-  --chart-grid: #EDE9E0;
+  --chart-grid: #F1F5F9;
   --tooltip-bg: #18181B;
   --tooltip-border: #27272A;
   --tooltip-text: #F8FAFC;

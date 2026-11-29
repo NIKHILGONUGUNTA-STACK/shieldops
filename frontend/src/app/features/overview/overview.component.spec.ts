@@ -91,9 +91,7 @@ describe('OverviewComponent', () => {
 
     expect(apiSpy.getOverview).toHaveBeenCalledWith(24);
 
-    const select = fixture.nativeElement.querySelector('#windowHoursSelect') as HTMLSelectElement;
-    select.value = '48';
-    select.dispatchEvent(new Event('change'));
+    component.onWindowChange({ target: { value: '48' } } as unknown as Event);
     fixture.detectChanges();
 
     expect(component.selectedWindow()).toBe(48);

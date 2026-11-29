@@ -31,68 +31,14 @@ export interface MonthlyDayCell {
   ],
   template: `
     <div class="soc-page">
-      <!-- Live Cluster Telemetry & Posture Strip (Replaces Bulky Header) -->
-      <section class="telemetry-posture-strip">
-        <div class="telemetry-strip-left">
-          <div class="telemetry-pill-item live-pulse-pill">
-            <span class="live-dot pulse"></span>
-            <span class="telemetry-pill-label">ENVOY GATEWAY:</span>
-            <span class="telemetry-pill-val mono">AUTONOMOUS ENFORCEMENT</span>
+      <!-- Top Card (Empty Component Slot - Reserved for Enterprise Telemetry) -->
+      <section class="overview-top-card">
+        <div class="empty-slot-inner">
+          <div class="empty-slot-badge">
+            <span class="slot-dot"></span>
+            <span class="mono">TELEMETRY COMPONENT SLOT</span>
           </div>
-
-          <div class="telemetry-pill-divider"></div>
-
-          <div class="telemetry-pill-item">
-            <span class="telemetry-pill-label">CLUSTER:</span>
-            <span class="telemetry-pill-val mono">prod-ap-south-1</span>
-          </div>
-
-          <div class="telemetry-pill-divider"></div>
-
-          <div class="telemetry-pill-item">
-            <span class="telemetry-pill-label">INGESTION:</span>
-            <span class="telemetry-pill-val mono">KAFKA + POSTGRESQL</span>
-          </div>
-
-          <div class="telemetry-pill-divider"></div>
-
-          <div class="telemetry-pill-item">
-            <span class="telemetry-pill-label">POLICY:</span>
-            <span class="telemetry-pill-val mono">ZERO-TRUST BOLA QUARANTINE</span>
-          </div>
-        </div>
-
-        <div class="telemetry-strip-right">
-          <!-- Time Window Selector Dropdown Pill with Proper Width & Formatting -->
-          <div class="time-dropdown-pill">
-            <svg class="pill-cal-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <select
-              id="windowHoursSelect"
-              [value]="selectedWindow()"
-              (change)="onWindowChange($event)"
-              class="native-select"
-              [disabled]="loading()"
-              aria-label="Select Telemetry Time Window"
-            >
-              <option [value]="6">Last 6 hours</option>
-              <option [value]="12">Last 12 hours</option>
-              <option [value]="24">Last 24 hours</option>
-              <option [value]="48">Last 48 hours</option>
-              <option [value]="72">Last 72 hours</option>
-              <option [value]="168">Last 7 days (168h)</option>
-            </select>
-          </div>
-
-          <!-- Primary Action Pill Button: Simulate Attack -->
-          <a routerLink="/simulation" class="btn btn-primary-orange" title="Launch Autonomous Attack Simulation">
-            <span class="plus-icon">+</span>
-            <span>Simulate attack</span>
-          </a>
+          <span class="empty-slot-desc">Empty component slot &bull; Configurable for real-time telemetry metrics</span>
         </div>
       </section>
 
@@ -724,133 +670,49 @@ export interface MonthlyDayCell {
       font-family: var(--font-sans);
     }
 
-    /* Live Cluster Telemetry & Posture Strip */
-    .telemetry-posture-strip {
+    /* Top Card (Empty Component Slot - Reserved for Enterprise Telemetry) */
+    .overview-top-card {
+      background: var(--bg-card);
+      border: 1px dashed var(--border-default);
+      border-radius: 12px;
+      padding: 14px 20px;
+      margin-bottom: 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      min-height: 48px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .empty-slot-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
       gap: 16px;
       flex-wrap: wrap;
-      background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      border-radius: 12px;
-      padding: 10px 16px;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    .telemetry-strip-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-    }
-
-    .telemetry-pill-item {
+    .empty-slot-badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
     }
 
-    .live-pulse-pill {
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.2);
-      border-radius: 9999px;
-      padding: 3px 10px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
+    .slot-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: #10B981;
-      box-shadow: 0 0 6px #10B981;
+      background: var(--text-muted);
+      opacity: 0.5;
     }
 
-    .telemetry-pill-label {
-      color: var(--text-muted);
-      font-size: 10px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-    }
-
-    .telemetry-pill-val {
-      color: var(--text-primary);
+    .empty-slot-desc {
       font-size: 11px;
-      font-weight: 500;
-    }
-
-    .telemetry-pill-divider {
-      width: 1px;
-      height: 14px;
-      background: var(--border-default);
-    }
-
-    .telemetry-strip-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    /* Time Window Selector Dropdown Pill with Proper Width & Formatting */
-    .time-dropdown-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--bg-hover);
-      border: 1px solid var(--border-default);
-      border-radius: 9999px;
-      padding: 0 12px;
-      height: 34px;
-      color: var(--text-secondary);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-
-    .pill-cal-icon {
-      flex-shrink: 0;
       color: var(--text-muted);
-    }
-
-    .native-select {
-      background: transparent;
-      border: none;
-      font-size: 12px;
-      font-weight: 400;
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      cursor: pointer;
-      outline: none;
-      min-width: 125px;
-      padding-right: 4px;
-    }
-
-    .btn-primary-orange {
-      background: #F15722;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 9999px;
-      height: 34px;
-      padding: 0 16px;
-      font-size: 12px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(241, 87, 34, 0.25);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-
-    .btn-primary-orange:hover {
-      background: #D83B09;
-      transform: translateY(-1px);
-    }
-
-    .plus-icon {
-      font-size: 15px;
-      font-weight: 400;
-      line-height: 1;
     }
 
     /* Dashboard Body Layout */
@@ -1877,7 +1739,7 @@ export interface MonthlyDayCell {
       .kpi-strip {
         grid-template-columns: 1fr;
       }
-      .telemetry-posture-strip {
+      .overview-top-card {
         flex-direction: column;
         align-items: flex-start;
       }
