@@ -33,8 +33,9 @@
 | Test Suite | Spec File | Tests Run | Failures | Status |
 | :--- | :--- | :---: | :---: | :--- |
 | **App Shell** | `app.component.spec.ts` | 2 | 0 | **SUCCESS** |
-| **Navbar & Real-Time Alerts** | `navbar.component.spec.ts` | 6 | 0 | **SUCCESS** |
-| **Sidebar & Nav Registry** | `sidebar.component.spec.ts` | 6 | 0 | **SUCCESS** |
+| **Navbar & Real-Time Alerts** | `navbar.component.spec.ts` | 7 | 0 | **SUCCESS** |
+| **Sidebar & Nav Registry** | `sidebar.component.spec.ts` | 7 | 0 | **SUCCESS** |
+| **Theme Service (shadcn Dual-Mode)** | `theme.service.spec.ts` | 5 | 0 | **SUCCESS** |
 | **SOC WebSocket Stream Service** | `soc-websocket.service.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Tenant Administration Service** | `tenant.service.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Outbound Webhook Service** | `webhook.service.spec.ts` | 4 | 0 | **SUCCESS** |
@@ -70,7 +71,7 @@
 | **Self-Healing AI Center (Phase 8.2)** | `self-healing-center.component.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Federation Center (Phase 8.3)** | `federation-center.component.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Threat Graph Intelligence (Phase 8.4)** | `threat-graph.component.spec.ts` | 5 | 0 | **SUCCESS** |
-| **Total Frontend Tests** | — | **258** | **0** | **BUILD SUCCESS** |
+| **Total Frontend Tests** | — | **265** | **0** | **BUILD SUCCESS** |
 
 ### 1.3 Python Simulation Test Suite (pytest / pytest-asyncio / respx)
 - **Framework & Tooling:** Python 3.14.0 / pytest 9.2.0 / pytest-asyncio 1.4.1 / respx 0.23.1
@@ -111,9 +112,9 @@
 ### 2.1 Verification Mode Distinction
 - **Offline Mocked Verification:** **100% SUCCESS**
   - Backend Platform Services: 549 tests passing (`mvn test`).
-  - Frontend Angular SOC Dashboard: 258 tests passing (`npm test -- --watch=false`).
+  - Frontend Angular SOC Dashboard: 265 tests passing (`npm test -- --watch=false`).
   - Python Simulation Framework: 213 tests passing (`pytest simulation/tests`).
-  - Grand Total Repository Tests: **1,020 tests passing** (100% BUILD SUCCESS).
+  - Grand Total Repository Tests: **1,027 tests passing** (100% BUILD SUCCESS).
 - **Live Local Integration Status:** **RUNTIME ALIGNED & SOC VERIFIED (`PHASE_7_3_1_1_ACCEPTED`)**
   - Live Acceptance Report: `docs/phase-7-3-1-1-live-campaign-acceptance.md`.
   - Orchestration Architecture Spec: `docs/phase-7-3-1-simulation-orchestration.md`.

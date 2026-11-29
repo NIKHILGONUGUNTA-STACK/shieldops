@@ -63,4 +63,20 @@ describe('SidebarComponent', () => {
     expect(compiled.querySelector('.advisory-pill')?.textContent).toContain('ADVISORY MODE');
     expect(compiled.querySelector('.stack-tag')?.textContent).toContain('SHIELDOPS v5.5');
   });
+
+  it('should switch theme when clicking Light or Dark pill buttons in sidebar footer', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const lightBtn = compiled.querySelector('.light-btn') as HTMLButtonElement;
+    const darkBtn = compiled.querySelector('.dark-btn') as HTMLButtonElement;
+    expect(lightBtn).toBeTruthy();
+    expect(darkBtn).toBeTruthy();
+
+    lightBtn.click();
+    fixture.detectChanges();
+    expect(component.themeService.isLight()).toBeTrue();
+
+    darkBtn.click();
+    fixture.detectChanges();
+    expect(component.themeService.isDark()).toBeTrue();
+  });
 });

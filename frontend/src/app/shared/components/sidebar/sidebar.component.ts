@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NAV_SECTIONS, NavSection, NavItem } from '../../../core/navigation/nav-registry';
 import { LayoutService } from '../../../core/services/layout.service';
+import { ThemeService } from '../../../core/theme/theme.service';
 
 @Component({
   selector: 'app-sidebar',
@@ -192,7 +193,14 @@ import { LayoutService } from '../../../core/services/layout.service';
 
           <div class="theme-toggle-container">
             <div class="theme-switch-pill">
-              <button type="button" class="theme-pill-btn" title="Light theme (Planned Phase 6)">
+              <button
+                type="button"
+                (click)="themeService.setTheme('light')"
+                class="theme-pill-btn light-btn"
+                [class.active]="themeService.isLight()"
+                title="Switch to Pure White Light Mode"
+                aria-label="Pure White Light Mode"
+              >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="5"></circle>
                   <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -204,7 +212,14 @@ import { LayoutService } from '../../../core/services/layout.service';
                 </svg>
                 <span>Light</span>
               </button>
-              <button type="button" class="theme-pill-btn active" title="Dark theme active">
+              <button
+                type="button"
+                (click)="themeService.setTheme('dark')"
+                class="theme-pill-btn dark-btn"
+                [class.active]="themeService.isDark()"
+                title="Switch to Sleek Dark Mode"
+                aria-label="Sleek Dark Mode"
+              >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
@@ -361,12 +376,12 @@ import { LayoutService } from '../../../core/services/layout.service';
       color: var(--text-primary);
     }
 
-    /* Active State matching Wallarm */
+    /* Active State */
     .nav-item.active {
-      background: var(--bg-nav-active); /* #222124 */
-      color: #FFFFFF;
-      font-weight: 400; /* Inter Regular */
-      border-left-color: var(--accent-orange); /* #FF7A1A */
+      background: var(--bg-nav-active);
+      color: var(--text-primary);
+      font-weight: 500;
+      border-left-color: var(--accent-orange);
     }
 
     .soc-sidebar.collapsed .nav-item.active {
@@ -395,7 +410,7 @@ import { LayoutService } from '../../../core/services/layout.service';
       overflow: hidden;
       text-overflow: ellipsis;
       font-family: var(--font-sans);
-      font-weight: 400; /* Inter Regular */
+      font-weight: 400;
     }
 
     .nav-badge {
@@ -405,10 +420,10 @@ import { LayoutService } from '../../../core/services/layout.service';
       font-weight: 600;
     }
 
-    /* Wallarm-Style Footer with Light/Dark Switch Pill */
+    /* Footer with Light/Dark Switch Pill */
     .sidebar-footer {
       padding: 12px 14px;
-      border-top: 1px solid var(--border-subtle);
+      border-top: 1px solid var(--border-default);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -428,7 +443,7 @@ import { LayoutService } from '../../../core/services/layout.service';
 
     .theme-switch-pill {
       display: inline-flex;
-      background: rgba(255, 255, 255, 0.04);
+      background: var(--bg-muted);
       border: 1px solid var(--border-default);
       border-radius: var(--radius-full);
       padding: 2px;
@@ -451,10 +466,14 @@ import { LayoutService } from '../../../core/services/layout.service';
       transition: all 0.15s ease;
     }
 
-    .theme-pill-btn.active {
-      background: var(--bg-nav-active);
+    .theme-pill-btn:hover {
       color: var(--text-primary);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .theme-pill-btn.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
     }
 
     .footer-left {
@@ -515,6 +534,7 @@ import { LayoutService } from '../../../core/services/layout.service';
 })
 export class SidebarComponent {
   readonly layout = inject(LayoutService);
+  readonly themeService = inject(ThemeService);
   readonly sections: NavSection[] = NAV_SECTIONS;
 
   onItemClick(): void {

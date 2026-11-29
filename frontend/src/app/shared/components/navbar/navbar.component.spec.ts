@@ -94,4 +94,13 @@ describe('NavbarComponent', () => {
     expect(compiled.querySelector('.notifications-dropdown')).toBeTruthy();
     expect(compiled.querySelector('.notif-item-title')?.textContent).toContain('Live Alert');
   });
+
+  it('should render theme toggle button and toggle theme on click', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const themeBtn = compiled.querySelector('.theme-toggle-btn') as HTMLButtonElement;
+    expect(themeBtn).toBeTruthy();
+    const initialIsDark = component.theme.isDark();
+    themeBtn.click();
+    expect(component.theme.isDark()).toBe(!initialIsDark);
+  });
 });

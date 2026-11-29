@@ -67,19 +67,17 @@ import { CurrencyService, FinancialPresentationResult } from '../../../core/serv
       align-items: center;
       gap: 3px;
       padding: 1px 6px;
-      background: rgba(74, 108, 255, 0.12);
-      border: 1px solid rgba(74, 108, 255, 0.35);
-      border-radius: 4px;
+      background: var(--sev-low-bg);
+      border: 1px solid var(--sev-low-border);
+      border-radius: var(--radius-sm);
       font-size: 11px;
-      color: #9db2ff;
+      color: var(--sev-low);
       cursor: help;
       transition: all 0.15s ease-in-out;
     }
 
     .inr-ref-pill:hover {
-      background: rgba(74, 108, 255, 0.22);
-      border-color: rgba(74, 108, 255, 0.6);
-      color: #ffffff;
+      filter: brightness(1.1);
     }
 
     .approx-symbol {
@@ -89,7 +87,7 @@ import { CurrencyService, FinancialPresentationResult } from '../../../core/serv
 
     .inr-val {
       font-weight: 600;
-      color: #c9d7ff;
+      color: var(--sev-low);
     }
 
     .ref-badge {

@@ -1,82 +1,108 @@
 /* ==========================================================================
-   Aegis SOC Design System & Reusable Design Tokens
-   Theme: Restrained Dark Navy & Charcoal with Tactical Teal & Wallarm Warm Amber Accents
+   Aegis SOC Design System & shadcn/ui Inspired Design Tokens
+   Pure White Light Mode (#FFFFFF) & Sleek Zinc Dark Mode (#09090B)
    ========================================================================== */
 
+/* Universal Root Settings (Typography, Spacing, Radii) */
 :root {
-  /* Surfaces & Primary Backgrounds */
-  --bg-canvas: #080808;      /* Main background: #080808 · Nearly black */
-  --bg-surface: #100C10;     /* Surface: Very dark charcoal with warm tint */
-  --bg-card: #100C10;        /* Card / panel background: #100C10 */
-  --bg-card-hover: #18181B;  /* Hover / elevated surface: #18181B */
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Fira Code', monospace;
+
+  /* Typography Scale */
+  --text-2xs: 10px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 22px;
+  --text-3xl: 28px;
+
+  /* Spacing Tokens */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Elevation & Radius (shadcn default 0.5rem / 8px) */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Default Dark Mode Surface & Palette Tokens */
+  --bg-canvas: #09090B;
+  --bg-surface: #121215;
+  --bg-card: #121215;
+  --bg-card-hover: #18181B;
   --bg-hover: #18181B;
-  --bg-header: #0C0C10;      /* Header / Navbar: Black with subtle cool tint */
-  --bg-sidebar: #0C0C10;     /* Sidebar: #0C0C10 · Black with subtle cool tint */
-  --bg-nav-active: #222124;  /* Active navigation background: #222124 */
-  --bg-input: #080808;       /* Input background: #080808 */
+  --bg-header: #0C0C10;
+  --bg-sidebar: #0C0C10;
+  --bg-nav-active: #27272A;
+  --bg-input: #09090B;
+  --bg-muted: #18181B;
   --bg-subtle: #18181B;
 
   /* Borders & Dividers */
-  --border-subtle: #1C1A1F;  /* Subtle divider: #1C1A1F */
-  --border-default: #262329; /* Primary border: #262329 */
-  --border-card: #262329;
-  --border-input: #29262C;   /* Input border: #29262C */
-  --border-focus: #FF7A1A;   /* Orange focus */
+  --border-subtle: #1F1F23;
+  --border-default: #27272A;
+  --border-card: #27272A;
+  --border-input: #27272A;
+  --border-focus: #3B82F6;
 
-  /* Track / chart grid & tooltips */
-  --chart-grid: #242126;     /* Track / chart grid: #242126 */
-  --tooltip-bg: #100C10;     /* Tooltip background: #100C10 */
-  --tooltip-border: #302A30; /* Tooltip border: #302A30 */
+  /* Chart & Tooltip */
+  --chart-grid: #1F1F23;
+  --tooltip-bg: #18181B;
+  --tooltip-border: #27272A;
+  --tooltip-text: #FAFAFA;
 
   /* Typography Colors */
-  --text-primary: #F2F0F2;   /* Primary text: #F2F0F2 */
-  --text-secondary: #AAA6AD; /* Secondary text: #AAA6AD */
-  --text-muted: #88838D;     /* Muted / tertiary text: #88838D */
-  --text-disabled: #65616A;  /* Disabled text: #65616A */
-  --text-inverse: #080808;
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --text-disabled: #52525B;
+  --text-inverse: #09090B;
 
   /* Accent Colors */
-  /* Orange: Primary highlight, selected state, charts */
   --accent-orange: #FF7A1A;
   --accent-orange-hover: #E6660B;
   --accent-orange-subtle: rgba(255, 122, 26, 0.14);
   --accent-orange-border: rgba(255, 122, 26, 0.35);
   --accent-orange-glow: 0 0 16px rgba(255, 122, 26, 0.25);
 
-  /* Primary Highlight alias (mapping teal tokens to primary orange highlight) */
   --accent-teal: #FF7A1A;
   --accent-teal-hover: #E6660B;
   --accent-teal-subtle: rgba(255, 122, 26, 0.14);
   --accent-teal-border: rgba(255, 122, 26, 0.35);
   --accent-teal-glow: 0 0 16px rgba(255, 122, 26, 0.25);
 
-  /* Amber/Gold: Secondary chart bars */
   --accent-amber: #C48A45;
   --accent-amber-hover: #AF7635;
   --accent-amber-subtle: rgba(196, 138, 69, 0.14);
   --accent-amber-border: rgba(196, 138, 69, 0.35);
-  --accent-amber-glow: 0 0 16px rgba(196, 138, 69, 0.25);
 
-  /* Blue: Graph lines, pills */
   --accent-blue: #4A6CFF;
   --accent-blue-subtle: rgba(74, 108, 255, 0.14);
   --accent-blue-border: rgba(74, 108, 255, 0.35);
   --accent-cyan: #4A6CFF;
   --accent-cyan-subtle: rgba(74, 108, 255, 0.14);
 
-  /* Purple: Data visualization */
   --accent-purple: #7B61FF;
   --accent-purple-subtle: rgba(123, 97, 255, 0.14);
   --accent-purple-border: rgba(123, 97, 255, 0.35);
   --accent-violet: #7B61FF;
   --accent-violet-subtle: rgba(123, 97, 255, 0.14);
 
-  /* Green: Success/security metrics */
   --accent-green: #2ECC71;
   --accent-green-subtle: rgba(46, 204, 113, 0.14);
   --accent-green-border: rgba(46, 204, 113, 0.35);
 
-  /* Red: Alerts/critical events */
   --accent-red: #FF4D5A;
   --accent-red-subtle: rgba(255, 77, 90, 0.14);
   --accent-red-border: rgba(255, 77, 90, 0.35);
@@ -105,58 +131,144 @@
   /* Status States */
   --status-open: #FF7A1A;
   --status-open-bg: rgba(255, 122, 26, 0.14);
-
   --status-investigating: #4A6CFF;
   --status-investigating-bg: rgba(74, 108, 255, 0.14);
-
   --status-contained: #7B61FF;
   --status-contained-bg: rgba(123, 97, 255, 0.14);
-
   --status-resolved: #2ECC71;
   --status-resolved-bg: rgba(46, 204, 113, 0.14);
-
   --status-false-positive: #6E7280;
   --status-false-positive-bg: rgba(110, 114, 128, 0.14);
 
-  /* Planned Capability State */
   --status-planned: #6E7280;
   --status-planned-bg: rgba(110, 114, 128, 0.1);
   --status-planned-border: rgba(110, 114, 128, 0.25);
 
-  /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, 'Fira Code', monospace;
-
-  /* Typography Scale */
-  --text-2xs: 10px;
-  --text-xs: 11px;
-  --text-sm: 12px;
-  --text-base: 13px;
-  --text-md: 14px;
-  --text-lg: 16px;
-  --text-xl: 18px;
-  --text-2xl: 22px;
-  --text-3xl: 28px;
-
-  /* Spacing Tokens */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  /* Elevation & Radius */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
-
-  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 10px -1px rgba(0, 0, 0, 0.45);
+  /* Shadows */
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 10px -1px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* ==========================================================================
+   PURE WHITE LIGHT MODE TOKENS (User Specified: Pure White BG #FFFFFF)
+   ========================================================================== */
+:root[data-theme='light'],
+.light {
+  /* Surfaces & Canvas: Pure Crisp White */
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8FAFC;
+  --bg-hover: #F4F4F5;
+  --bg-header: #FFFFFF;
+  --bg-sidebar: #FFFFFF;
+  --bg-nav-active: #F1F5F9;
+  --bg-input: #FFFFFF;
+  --bg-muted: #F4F4F5;
+  --bg-subtle: #F8FAFC;
+
+  /* Borders & Dividers: Clean Hairline Neutral */
+  --border-subtle: #F1F5F9;
+  --border-default: #E4E4E7;
+  --border-card: #E4E4E7;
+  --border-input: #E4E4E7;
+  --border-focus: #18181B;
+
+  /* Chart & Tooltip */
+  --chart-grid: #F1F5F9;
+  --tooltip-bg: #18181B;
+  --tooltip-border: #27272A;
+  --tooltip-text: #FAFAFA;
+
+  /* Typography: Razor Sharp High-Contrast Charcoal */
+  --text-primary: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --text-disabled: #A1A1AA;
+  --text-inverse: #FFFFFF;
+
+  /* Accent Colors */
+  --accent-orange: #EA580C;
+  --accent-orange-hover: #C2410C;
+  --accent-orange-subtle: #FFF7ED;
+  --accent-orange-border: #FFEDD5;
+  --accent-orange-glow: 0 0 12px rgba(234, 88, 12, 0.15);
+
+  --accent-teal: #EA580C;
+  --accent-teal-hover: #C2410C;
+  --accent-teal-subtle: #FFF7ED;
+  --accent-teal-border: #FFEDD5;
+  --accent-teal-glow: 0 0 12px rgba(234, 88, 12, 0.15);
+
+  --accent-amber: #B45309;
+  --accent-amber-hover: #92400E;
+  --accent-amber-subtle: #FEF3C7;
+  --accent-amber-border: #FDE68A;
+
+  --accent-blue: #2563EB;
+  --accent-blue-subtle: #EFF6FF;
+  --accent-blue-border: #BFDBFE;
+  --accent-cyan: #0284C7;
+  --accent-cyan-subtle: #F0F9FF;
+
+  --accent-purple: #7C3AED;
+  --accent-purple-subtle: #F5F3FF;
+  --accent-purple-border: #DDD6FE;
+  --accent-violet: #7C3AED;
+  --accent-violet-subtle: #F5F3FF;
+
+  --accent-green: #16A34A;
+  --accent-green-subtle: #F0FDF4;
+  --accent-green-border: #BBF7D0;
+
+  --accent-red: #E11D48;
+  --accent-red-subtle: #FFF1F2;
+  --accent-red-border: #FECDD3;
+
+  /* Severity States (Subtle tinted badges in Light Mode) */
+  --sev-critical: #E11D48;
+  --sev-critical-bg: #FFE4E6;
+  --sev-critical-border: #FECDD3;
+
+  --sev-high: #EA580C;
+  --sev-high-bg: #FFEDD5;
+  --sev-high-border: #FED7AA;
+
+  --sev-medium: #D97706;
+  --sev-medium-bg: #FEF3C7;
+  --sev-medium-border: #FDE68A;
+
+  --sev-low: #2563EB;
+  --sev-low-bg: #EFF6FF;
+  --sev-low-border: #BFDBFE;
+
+  --sev-info: #475569;
+  --sev-info-bg: #F1F5F9;
+  --sev-info-border: #E2E8F0;
+
+  /* Status States */
+  --status-open: #EA580C;
+  --status-open-bg: #FFEDD5;
+  --status-investigating: #2563EB;
+  --status-investigating-bg: #EFF6FF;
+  --status-contained: #7C3AED;
+  --status-contained-bg: #F5F3FF;
+  --status-resolved: #16A34A;
+  --status-resolved-bg: #DCFCE7;
+  --status-false-positive: #64748B;
+  --status-false-positive-bg: #F1F5F9;
+
+  --status-planned: #64748B;
+  --status-planned-bg: #F1F5F9;
+  --status-planned-border: #E2E8F0;
+
+  /* Soft Ambient Light Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+  --shadow-card: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
 }
 
 /* Base Reset */
@@ -176,9 +288,14 @@ html, body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Dense Professional SOC Utilities */
+/* ==========================================================================
+   SHADCN/UI STANDARDIZED REUSABLE PRIMITIVES
+   ========================================================================== */
+
+/* Typography & Utilities */
 .mono {
   font-family: var(--font-mono);
 }
@@ -195,13 +312,18 @@ html, body {
   color: var(--accent-teal);
 }
 
-/* Card Surfaces */
+/* Card Surfaces (shadcn Card style) */
 .soc-card {
   background: var(--bg-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: var(--space-4);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.soc-card:hover {
+  border-color: var(--border-input);
 }
 
 .soc-card-header {
@@ -215,13 +337,19 @@ html, body {
 
 .soc-card-title {
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary);
 }
 
-/* Buttons */
+.soc-card-description {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* Standard Buttons (shadcn variant system) */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -235,6 +363,8 @@ html, body {
   cursor: pointer;
   transition: all 0.15s ease-in-out;
   text-decoration: none;
+  font-family: inherit;
+  white-space: nowrap;
 }
 
 .btn:focus-visible {
@@ -244,8 +374,9 @@ html, body {
 
 .btn-primary {
   background: var(--accent-teal);
-  color: var(--text-inverse);
-  font-weight: 400;
+  color: #FFFFFF;
+  font-weight: 500;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .btn-primary:hover {
@@ -253,19 +384,57 @@ html, body {
 }
 
 .btn-secondary {
-  background: var(--bg-surface);
+  background: var(--bg-muted);
   border-color: var(--border-default);
   color: var(--text-primary);
 }
 
 .btn-secondary:hover {
-  background: var(--bg-subtle);
-  border-color: var(--accent-teal);
+  background: var(--bg-hover);
+  border-color: var(--border-input);
+}
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--border-default);
+  color: var(--text-primary);
+}
+
+.btn-outline:hover {
+  background: var(--bg-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.btn-destructive {
+  background: var(--sev-critical);
+  color: #FFFFFF;
+}
+
+.btn-destructive:hover {
+  opacity: 0.9;
 }
 
 .btn-sm {
   padding: 4px 8px;
   font-size: 12px;
+}
+
+.btn-icon {
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* Form Controls */
@@ -277,20 +446,22 @@ html, body {
   padding: 6px 10px;
   font-size: 13px;
   font-family: inherit;
-  transition: border-color 0.15s ease-in-out;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
 .form-select:focus, .form-input:focus {
   outline: none;
-  border-color: var(--accent-teal);
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 1px var(--border-focus);
 }
 
-/* Dense Data Tables */
+/* Dense Data Tables (shadcn Table style) */
 .soc-table-container {
   overflow-x: auto;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   background: var(--bg-card);
+  box-shadow: var(--shadow-card);
 }
 
 .soc-table {
@@ -301,7 +472,7 @@ html, body {
 }
 
 .soc-table th {
-  background: var(--bg-surface);
+  background: var(--bg-muted);
   color: var(--text-secondary);
   font-weight: 600;
   text-transform: uppercase;
@@ -316,6 +487,7 @@ html, body {
   padding: 10px 14px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
+  transition: background-color 0.1s ease;
 }
 
 .soc-table tbody tr:hover {
@@ -330,7 +502,7 @@ html, body {
   padding: 2px 8px;
   border-radius: 9999px;
   font-size: 11px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.03em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -396,20 +568,20 @@ html, body {
   background: var(--status-planned-bg);
   border: 1px solid var(--status-planned-border);
   font-size: 10px;
-  font-weight: 400;
+  font-weight: 500;
   letter-spacing: 0.05em;
   padding: 1px 6px;
   border-radius: var(--radius-sm);
   text-transform: uppercase;
 }
 
-/* Wallarm-Inspired Pill Control Groups */
+/* Segmented Control / Pill Control Groups */
 .pill-group {
   display: inline-flex;
   align-items: center;
-  background: var(--bg-surface);
+  background: var(--bg-muted);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-md);
   padding: 2px;
   gap: 2px;
 }
@@ -421,7 +593,7 @@ html, body {
   font-size: var(--text-xs);
   font-weight: 500;
   padding: 4px 12px;
-  border-radius: var(--radius-full);
+  border-radius: calc(var(--radius-md) - 2px);
   cursor: pointer;
   transition: all 0.15s ease-in-out;
   text-decoration: none;
@@ -430,18 +602,18 @@ html, body {
 
 .pill-btn:hover {
   color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--bg-hover);
 }
 
 .pill-btn.active {
   background: var(--bg-card);
   color: var(--text-primary);
-  font-weight: 400;
+  font-weight: 600;
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-subtle);
 }
 
-/* Stat Pill Badges (Sampled from Wallarm Top-Right Stat Badges) */
+/* Stat Pill Badges */
 .soc-stat-pill {
   display: inline-flex;
   align-items: center;
@@ -505,24 +677,25 @@ html, body {
 }
 
 .planned-banner {
-  background: linear-gradient(135deg, rgba(30, 41, 59, 0.6) 0%, rgba(15, 23, 42, 0.8) 100%);
+  background: var(--bg-card);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   padding: var(--space-6);
   margin-bottom: var(--space-6);
   position: relative;
   overflow: hidden;
+  box-shadow: var(--shadow-card);
 }
 
 .planned-badge-header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(148, 163, 184, 0.12);
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  color: #cbd5e1;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-default);
+  color: var(--text-secondary);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.06em;
   padding: 3px 10px;
   border-radius: var(--radius-sm);
@@ -556,6 +729,7 @@ html, body {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
   padding: var(--space-4);
+  box-shadow: var(--shadow-card);
 }
 
 .spec-card-icon {
@@ -598,13 +772,14 @@ html, body {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-family: var(--font-mono);
+  font-weight: 600;
 }
-.method-badge.get { background: rgba(0, 229, 163, 0.12); border: 1px solid rgba(0, 229, 163, 0.3); color: #00E5A3; }
-.method-badge.post { background: rgba(0, 210, 255, 0.12); border: 1px solid rgba(0, 210, 255, 0.3); color: #00D2FF; }
-.method-badge.put { background: rgba(255, 184, 0, 0.12); border: 1px solid rgba(255, 184, 0, 0.3); color: #FFB800; }
-.method-badge.delete { background: rgba(255, 77, 90, 0.12); border: 1px solid rgba(255, 77, 90, 0.3); color: #FF4D5A; }
-.method-badge.patch { background: rgba(157, 123, 255, 0.12); border: 1px solid rgba(157, 123, 255, 0.3); color: #9D7BFF; }
-.method-badge.options, .method-badge.head { background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.3); color: #94A3B8; }
+.method-badge.get { background: rgba(0, 229, 163, 0.12); border: 1px solid rgba(0, 229, 163, 0.3); color: #059669; }
+.method-badge.post { background: rgba(0, 210, 255, 0.12); border: 1px solid rgba(0, 210, 255, 0.3); color: #0284c7; }
+.method-badge.put { background: rgba(255, 184, 0, 0.12); border: 1px solid rgba(255, 184, 0, 0.3); color: #d97706; }
+.method-badge.delete { background: rgba(255, 77, 90, 0.12); border: 1px solid rgba(255, 77, 90, 0.3); color: #e11d48; }
+.method-badge.patch { background: rgba(157, 123, 255, 0.12); border: 1px solid rgba(157, 123, 255, 0.3); color: #7c3aed; }
+.method-badge.options, .method-badge.head { background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.3); color: #64748b; }
 
 .format-badge {
   display: inline-block;
@@ -612,9 +787,10 @@ html, body {
   border-radius: var(--radius-sm);
   font-size: 11px;
   text-transform: uppercase;
+  font-weight: 500;
 }
-.format-badge.json { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: #60a5fa; }
-.format-badge.yaml { background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); color: #c084fc; }
+.format-badge.json { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: #2563eb; }
+.format-badge.yaml { background: rgba(168, 85, 247, 0.1); border: 1px solid rgba(168, 85, 247, 0.25); color: #7c3aed; }
 
 .service-pill {
   display: inline-block;
@@ -623,14 +799,9 @@ html, body {
   font-size: 10px;
   letter-spacing: 0.02em;
   font-family: var(--font-mono);
+  font-weight: 500;
 }
-.service-customer { background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.25); color: #00D2FF; }
-.service-account { background: rgba(0, 229, 163, 0.08); border: 1px solid rgba(0, 229, 163, 0.25); color: #00E5A3; }
-.service-transaction { background: rgba(157, 123, 255, 0.08); border: 1px solid rgba(157, 123, 255, 0.25); color: #9D7BFF; }
-.service-default { background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); color: var(--text-secondary); }
-
-/* Global override to enforce regular font weight */
-* {
-  font-weight: 400 !important;
-}
-
+.service-customer { background: rgba(0, 210, 255, 0.08); border: 1px solid rgba(0, 210, 255, 0.25); color: #0284c7; }
+.service-account { background: rgba(0, 229, 163, 0.08); border: 1px solid rgba(0, 229, 163, 0.25); color: #059669; }
+.service-transaction { background: rgba(157, 123, 255, 0.08); border: 1px solid rgba(157, 123, 255, 0.25); color: #7c3aed; }
+.service-default { background: var(--bg-muted); border: 1px solid var(--border-default); color: var(--text-secondary); }
