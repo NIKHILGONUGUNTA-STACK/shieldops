@@ -320,7 +320,7 @@ import { ThemeService } from '../../../core/theme/theme.service';
 
     .nav-section-title {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: 0.08em;
       color: var(--text-muted); /* #88838D */
       padding: 12px 12px 4px;
@@ -376,10 +376,10 @@ import { ThemeService } from '../../../core/theme/theme.service';
       color: var(--text-primary);
     }
 
-    /* Active State */
+    /* Active State - Soft warm background in light mode, subtle tint in dark mode */
     .nav-item.active {
       background: var(--bg-nav-active);
-      color: var(--text-primary);
+      color: var(--accent-orange);
       font-weight: 500;
       border-left-color: var(--accent-orange);
     }

@@ -31,24 +31,41 @@ export interface MonthlyDayCell {
   ],
   template: `
     <div class="soc-page">
-      <!-- Enterprise Executive Header -->
-      <header class="overview-header">
-        <div class="header-left">
-          <div class="status-live-badge">
+      <!-- Live Cluster Telemetry & Posture Strip (Replaces Bulky Header) -->
+      <section class="telemetry-posture-strip">
+        <div class="telemetry-strip-left">
+          <div class="telemetry-pill-item live-pulse-pill">
             <span class="live-dot pulse"></span>
-            <span class="live-badge-text">AUTONOMOUS ENFORCEMENT &bull; ENVOY API GATEWAY</span>
+            <span class="telemetry-pill-label">ENVOY GATEWAY:</span>
+            <span class="telemetry-pill-val mono">AUTONOMOUS ENFORCEMENT</span>
           </div>
-          <h1 class="welcome-title">Enterprise Security Operations Center</h1>
-          <p class="welcome-subtitle text-muted">
-            Real-time API abuse prevention, BOLA surveillance, and autonomous SOAR containment &bull; Active Cluster:
-            <span class="cluster-tag mono">prod-ap-south-1</span>
-          </p>
+
+          <div class="telemetry-pill-divider"></div>
+
+          <div class="telemetry-pill-item">
+            <span class="telemetry-pill-label">CLUSTER:</span>
+            <span class="telemetry-pill-val mono">prod-ap-south-1</span>
+          </div>
+
+          <div class="telemetry-pill-divider"></div>
+
+          <div class="telemetry-pill-item">
+            <span class="telemetry-pill-label">INGESTION:</span>
+            <span class="telemetry-pill-val mono">KAFKA + POSTGRESQL</span>
+          </div>
+
+          <div class="telemetry-pill-divider"></div>
+
+          <div class="telemetry-pill-item">
+            <span class="telemetry-pill-label">POLICY:</span>
+            <span class="telemetry-pill-val mono">ZERO-TRUST BOLA QUARANTINE</span>
+          </div>
         </div>
 
-        <div class="header-right-actions">
-          <!-- Time Window Selector Dropdown Pill -->
+        <div class="telemetry-strip-right">
+          <!-- Time Window Selector Dropdown Pill with Proper Width & Formatting -->
           <div class="time-dropdown-pill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="pill-cal-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
               <line x1="16" y1="2" x2="16" y2="6"></line>
               <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -60,6 +77,7 @@ export interface MonthlyDayCell {
               (change)="onWindowChange($event)"
               class="native-select"
               [disabled]="loading()"
+              aria-label="Select Telemetry Time Window"
             >
               <option [value]="6">Last 6 hours</option>
               <option [value]="12">Last 12 hours</option>
@@ -76,7 +94,7 @@ export interface MonthlyDayCell {
             <span>Simulate attack</span>
           </a>
         </div>
-      </header>
+      </section>
 
       <!-- Loading State -->
       <app-loading-spinner *ngIf="loading()" message="Aggregating live PostgreSQL SOC telemetry..."></app-loading-spinner>
@@ -89,7 +107,7 @@ export interface MonthlyDayCell {
             <line x1="12" y1="8" x2="12" y2="12"></line>
             <line x1="12" y1="16" x2="12.01" y2="16"></line>
           </svg>
-          <span class="error-title font-semibold">Failed to load Security Overview</span>
+          <span class="error-title font-medium">Failed to load Security Overview</span>
         </div>
         <p class="error-detail">{{ error()?.detail || 'Telemetry database connection timeout' }}</p>
         <button (click)="refresh()" class="btn btn-secondary btn-sm mt-3">Retry Request</button>
@@ -108,7 +126,7 @@ export interface MonthlyDayCell {
               </svg>
               <span>FINTECH ASSETS (INR)</span>
             </div>
-            <div class="hero-metric-val mono font-bold">
+            <div class="hero-metric-val mono font-medium">
               ₹16.15L <span class="ref-badge-xs">REF</span>
             </div>
             <div class="hero-bottom-pill">
@@ -122,18 +140,18 @@ export interface MonthlyDayCell {
             <div class="stat-card-header">
               <div class="card-label-row">
                 <span class="stat-icon-spark orange-icon">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                   </svg>
                 </span>
                 <span class="stat-card-title">Evaluated API Events</span>
               </div>
               <svg class="sparkline-svg" viewBox="0 0 60 20" fill="none">
-                <path d="M2 14 C 12 18, 20 6, 32 10 C 42 14, 48 4, 58 8" stroke="#F15722" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 14 C 12 18, 20 6, 32 10 C 42 14, 48 4, 58 8" stroke="#F15722" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="metric-row">
-              <div class="metric-num mono font-bold">{{ data.totalEvents24h | number }}</div>
+              <div class="metric-num mono font-medium">{{ data.totalEvents24h | number }}</div>
               <span class="metric-unit">events</span>
             </div>
             <div class="trend-badge trend-green">
@@ -147,7 +165,7 @@ export interface MonthlyDayCell {
             <div class="stat-card-header">
               <div class="card-label-row">
                 <span class="stat-icon-spark amber-icon">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="12" y1="8" x2="12" y2="12"></line>
                     <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -156,11 +174,11 @@ export interface MonthlyDayCell {
                 <span class="stat-card-title">Flagged Anomalies</span>
               </div>
               <svg class="sparkline-svg" viewBox="0 0 60 20" fill="none">
-                <path d="M2 16 C 14 12, 22 18, 30 10 C 38 4, 46 14, 58 6" stroke="#FB923C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 16 C 14 12, 22 18, 30 10 C 38 4, 46 14, 58 6" stroke="#FB923C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="metric-row">
-              <div class="metric-num mono font-bold">{{ data.totalAnomalies24h | number }}</div>
+              <div class="metric-num mono font-medium">{{ data.totalAnomalies24h | number }}</div>
               <span class="metric-unit">flagged</span>
             </div>
             <div class="trend-badge trend-amber">
@@ -174,7 +192,7 @@ export interface MonthlyDayCell {
             <div class="stat-card-header">
               <div class="card-label-row">
                 <span class="stat-icon-spark red-icon">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10"></circle>
                     <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
                   </svg>
@@ -182,11 +200,11 @@ export interface MonthlyDayCell {
                 <span class="stat-card-title">Open Incidents Queue</span>
               </div>
               <svg class="sparkline-svg" viewBox="0 0 60 20" fill="none">
-                <path d="M2 12 C 12 14, 20 18, 30 12 C 40 4, 48 8, 58 2" stroke="#EF4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M2 12 C 12 14, 20 18, 30 12 C 40 4, 48 8, 58 2" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
             <div class="metric-row">
-              <div class="metric-num mono font-bold" [class.text-red]="data.activeIncidentsCount > 0">
+              <div class="metric-num mono font-medium" [class.text-red]="data.activeIncidentsCount > 0">
                 {{ data.activeIncidentsCount | number }}
               </div>
               <span class="metric-unit">active</span>
@@ -212,7 +230,7 @@ export interface MonthlyDayCell {
                   Gateway request volume vs anomaly spikes across active {{ selectedWindow() }}h window
                 </p>
                 <div class="chart-summary-line">
-                  <span class="chart-summary-big mono font-bold">{{ data.totalEvents24h | number }}</span>
+                  <span class="chart-summary-big mono font-medium">{{ data.totalEvents24h | number }}</span>
                   <span class="chart-summary-sub text-muted">evaluated events</span>
                   <span class="badge-pill-soft green-pill">
                     <span class="arrow-up">&and;</span> {{ calculateAnomalyRatio(data) }}% anomaly ratio
@@ -240,8 +258,8 @@ export interface MonthlyDayCell {
               <svg class="bell-spline-svg" viewBox="0 0 620 220" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="peachGlowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#F15722" stop-opacity="0.28"/>
-                    <stop offset="60%" stop-color="#FB923C" stop-opacity="0.08"/>
+                    <stop offset="0%" stop-color="#F15722" stop-opacity="0.25"/>
+                    <stop offset="60%" stop-color="#FB923C" stop-opacity="0.06"/>
                     <stop offset="100%" stop-color="#FB923C" stop-opacity="0.0"/>
                   </linearGradient>
                 </defs>
@@ -257,7 +275,7 @@ export interface MonthlyDayCell {
                   [attr.d]="spline.baselineD"
                   fill="none"
                   stroke="#A1A1AA"
-                  stroke-width="1.8"
+                  stroke-width="1.5"
                   stroke-dasharray="4 4"
                 />
 
@@ -272,7 +290,7 @@ export interface MonthlyDayCell {
                   [attr.d]="spline.pathD"
                   fill="none"
                   stroke="#F15722"
-                  stroke-width="2.6"
+                  stroke-width="2.2"
                   stroke-linecap="round"
                 />
 
@@ -283,19 +301,19 @@ export interface MonthlyDayCell {
                   [attr.x2]="spline.peakX"
                   y2="195"
                   stroke="#F15722"
-                  stroke-width="1.2"
+                  stroke-width="1"
                   stroke-dasharray="2 2"
-                  stroke-opacity="0.8"
+                  stroke-opacity="0.7"
                 />
 
                 <!-- Active Peak Anchor Dot -->
                 <circle
                   [attr.cx]="spline.peakX"
                   [attr.cy]="spline.peakY"
-                  r="4.5"
+                  r="4"
                   fill="#FFFFFF"
                   stroke="#F15722"
-                  stroke-width="3"
+                  stroke-width="2.5"
                 />
               </svg>
 
@@ -352,15 +370,15 @@ export interface MonthlyDayCell {
               <div class="dark-meta-row">
                 <div class="meta-item">
                   <span class="meta-label">Enforcement</span>
-                  <span class="meta-val font-semibold">Strict BOLA</span>
+                  <span class="meta-val font-medium">Strict BOLA</span>
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">Quarantined</span>
-                  <span class="meta-val font-semibold">3 Entities</span>
+                  <span class="meta-val font-medium">3 Entities</span>
                 </div>
                 <div class="meta-item">
                   <span class="meta-label">Last Trigger</span>
-                  <span class="meta-val font-semibold">2 min ago</span>
+                  <span class="meta-val font-medium">2 min ago</span>
                 </div>
               </div>
             </div>
@@ -369,8 +387,8 @@ export interface MonthlyDayCell {
             <div class="card-surface connect-agent-card">
               <div class="connect-card-header">
                 <div class="connect-title-row">
-                  <span class="terminal-prefix font-bold">&gt;_</span>
-                  <span class="connect-title font-semibold">Security Mesh Sensors</span>
+                  <span class="terminal-prefix">&gt;_</span>
+                  <span class="connect-title font-medium">Security Mesh Sensors</span>
                 </div>
                 <a routerLink="/threat-graph" class="guide-link">Topology &rarr;</a>
               </div>
@@ -378,7 +396,7 @@ export interface MonthlyDayCell {
                 Envoy API Gateway, Keycloak OIDC, Kafka event stream & graph intelligence active.
               </p>
               <div class="cli-snippet-box">
-                <span class="cli-cmd mono font-semibold">$ aegis probe --verify-mesh</span>
+                <span class="cli-cmd mono font-medium">$ aegis probe --verify-mesh</span>
                 <button (click)="copyToken('aegis probe --verify-mesh')" class="copy-cli-btn" title="Copy CLI probe command">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -419,7 +437,7 @@ export interface MonthlyDayCell {
                 </div>
                 <div class="item-right">
                   <span class="item-runs mono">{{ data.incidentsByCategory['BOLA'] || 3 }} alerts</span>
-                  <span class="item-stat mono font-bold">50%</span>
+                  <span class="item-stat mono font-medium">50%</span>
                 </div>
               </div>
 
@@ -430,7 +448,7 @@ export interface MonthlyDayCell {
                 </div>
                 <div class="item-right">
                   <span class="item-runs mono">{{ data.incidentsByCategory['RECON_PROBE'] || 1 }} alerts</span>
-                  <span class="item-stat mono font-bold">25%</span>
+                  <span class="item-stat mono font-medium">25%</span>
                 </div>
               </div>
 
@@ -441,7 +459,7 @@ export interface MonthlyDayCell {
                 </div>
                 <div class="item-right">
                   <span class="item-runs mono">{{ data.incidentsByCategory['BFLA'] || 1 }} alerts</span>
-                  <span class="item-stat mono font-bold">15%</span>
+                  <span class="item-stat mono font-medium">15%</span>
                 </div>
               </div>
 
@@ -452,7 +470,7 @@ export interface MonthlyDayCell {
                 </div>
                 <div class="item-right">
                   <span class="item-runs mono">1 ring</span>
-                  <span class="item-stat mono font-bold">10%</span>
+                  <span class="item-stat mono font-medium">10%</span>
                 </div>
               </div>
             </div>
@@ -513,7 +531,7 @@ export interface MonthlyDayCell {
                 <span class="legend-box heat-4"></span>
                 <span class="legend-text">&gt;100</span>
               </div>
-              <div class="busiest-callout font-semibold">
+              <div class="busiest-callout font-medium">
                 {{ getBusiestMonthSummary(data, selectedMonth()) }}
               </div>
             </div>
@@ -571,7 +589,7 @@ export interface MonthlyDayCell {
                   <div class="bar-p50" style="height: 75px;" title="Thu p50: 95ms"></div>
                   <div class="bar-p95" style="height: 120px;" title="Thu p95: 340ms (BOLA burst)"></div>
                 </div>
-                <span class="day-label font-bold text-orange">Thu</span>
+                <span class="day-label font-medium text-orange">Thu</span>
               </div>
 
               <div class="lat-day-col">
@@ -634,7 +652,7 @@ export interface MonthlyDayCell {
           <div class="recent-incidents-panel">
             <div class="panel-header-simple">
               <div class="header-text-group">
-                <h3 class="panel-title-text font-bold">Active Security Incidents ({{ data.recentIncidents.length }})</h3>
+                <h3 class="panel-title-text font-medium">Active Security Incidents ({{ data.recentIncidents.length }})</h3>
                 <p class="panel-subtitle-text text-muted">High-priority detections requiring immediate security analyst triage</p>
               </div>
               <a routerLink="/incidents" class="btn btn-outline btn-xs">View All Incidents &rarr;</a>
@@ -656,7 +674,7 @@ export interface MonthlyDayCell {
                 </thead>
                 <tbody>
                   <tr *ngFor="let inc of data.recentIncidents">
-                    <td class="mono font-semibold">{{ inc.incidentFingerprint }}</td>
+                    <td class="mono font-medium">{{ inc.incidentFingerprint }}</td>
                     <td>
                       <span class="category-tag">{{ inc.threatCategory }}</span>
                     </td>
@@ -670,7 +688,7 @@ export interface MonthlyDayCell {
                     <td>
                       <app-status-badge [status]="inc.status"></app-status-badge>
                     </td>
-                    <td class="mono font-bold">{{ inc.eventCount }}</td>
+                    <td class="mono font-medium">{{ inc.eventCount }}</td>
                     <td>
                       <a [routerLink]="['/incidents', inc.id]" class="btn btn-ghost btn-xs">Investigate &rarr;</a>
                     </td>
@@ -693,10 +711,10 @@ export interface MonthlyDayCell {
   `,
   styles: [`
     .soc-page {
-      padding: 24px 32px 48px;
+      padding: 20px 28px 40px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
       max-width: 1680px;
       margin: 0 auto;
       width: 100%;
@@ -706,33 +724,39 @@ export interface MonthlyDayCell {
       font-family: var(--font-sans);
     }
 
-    /* Top Header */
-    .overview-header {
+    /* Live Cluster Telemetry & Posture Strip */
+    .telemetry-posture-strip {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 16px;
       flex-wrap: wrap;
-      padding-bottom: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
     }
 
-    .header-left {
+    .telemetry-strip-left {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    .status-live-badge {
+    .telemetry-pill-item {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #10B981;
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-      margin-bottom: 2px;
+      font-size: 11px;
+    }
+
+    .live-pulse-pill {
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 9999px;
+      padding: 3px 10px;
     }
 
     .live-dot {
@@ -740,62 +764,63 @@ export interface MonthlyDayCell {
       height: 7px;
       border-radius: 50%;
       background: #10B981;
-      box-shadow: 0 0 8px #10B981;
+      box-shadow: 0 0 6px #10B981;
     }
 
-    .welcome-title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      margin: 0;
-      color: var(--text-primary);
-      line-height: 1.2;
-    }
-
-    .cluster-tag {
-      background: var(--bg-hover);
-      border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-size: 11px;
-    }
-
-    .welcome-subtitle {
-      font-size: 13px;
-      margin: 0;
+    .telemetry-pill-label {
       color: var(--text-muted);
-      max-width: 760px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
     }
 
-    .header-right-actions {
+    .telemetry-pill-val {
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .telemetry-pill-divider {
+      width: 1px;
+      height: 14px;
+      background: var(--border-default);
+    }
+
+    .telemetry-strip-right {
       display: flex;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
+    /* Time Window Selector Dropdown Pill with Proper Width & Formatting */
     .time-dropdown-pill {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: var(--bg-card);
+      background: var(--bg-hover);
       border: 1px solid var(--border-default);
       border-radius: 9999px;
-      padding: 0 14px;
-      height: 36px;
+      padding: 0 12px;
+      height: 34px;
       color: var(--text-secondary);
       box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .pill-cal-icon {
+      flex-shrink: 0;
+      color: var(--text-muted);
     }
 
     .native-select {
       background: transparent;
       border: none;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--text-primary);
       font-family: var(--font-sans);
       cursor: pointer;
       outline: none;
+      min-width: 125px;
       padding-right: 4px;
     }
 
@@ -804,10 +829,10 @@ export interface MonthlyDayCell {
       color: #FFFFFF;
       border: none;
       border-radius: 9999px;
-      height: 36px;
-      padding: 0 18px;
-      font-size: 13px;
-      font-weight: 600;
+      height: 34px;
+      padding: 0 16px;
+      font-size: 12px;
+      font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -823,7 +848,7 @@ export interface MonthlyDayCell {
     }
 
     .plus-icon {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 400;
       line-height: 1;
     }
@@ -832,7 +857,7 @@ export interface MonthlyDayCell {
     .dashboard-body {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     /* ROW 1: KPI Strip (4 Top Cards) */
@@ -845,12 +870,12 @@ export interface MonthlyDayCell {
     .kpi-card {
       background: var(--bg-card);
       border: 1px solid var(--border-default);
-      border-radius: 16px;
-      padding: 18px 20px;
+      border-radius: 14px;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 125px;
+      min-height: 120px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
       text-decoration: none;
       color: inherit;
@@ -892,17 +917,17 @@ export interface MonthlyDayCell {
       align-items: center;
       gap: 6px;
       background: rgba(255, 255, 255, 0.16);
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 9999px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       letter-spacing: 0.04em;
       width: fit-content;
       backdrop-filter: blur(4px);
     }
 
     .hero-metric-val {
-      font-size: 26px;
+      font-size: 24px;
       line-height: 1.1;
       margin: 8px 0 6px;
       color: #FFFFFF;
@@ -942,8 +967,8 @@ export interface MonthlyDayCell {
     }
 
     .stat-icon-spark {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 6px;
       display: flex;
       align-items: center;
@@ -956,7 +981,7 @@ export interface MonthlyDayCell {
 
     .stat-card-title {
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 400;
       color: var(--text-secondary);
     }
 
@@ -988,7 +1013,7 @@ export interface MonthlyDayCell {
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       border-radius: 9999px;
       padding: 2px 8px;
       width: fit-content;
@@ -1009,8 +1034,8 @@ export interface MonthlyDayCell {
     .card-surface {
       background: var(--bg-card);
       border: 1px solid var(--border-default);
-      border-radius: 16px;
-      padding: 22px;
+      border-radius: 14px;
+      padding: 20px;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
     }
 
@@ -1037,7 +1062,7 @@ export interface MonthlyDayCell {
 
     .realtime-pill {
       font-size: 9px;
-      font-weight: 700;
+      font-weight: 500;
       color: #10B981;
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.25);
@@ -1047,8 +1072,8 @@ export interface MonthlyDayCell {
     }
 
     .section-title {
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15px;
+      font-weight: 500;
       letter-spacing: -0.01em;
       margin: 0;
       color: var(--text-primary);
@@ -1067,7 +1092,7 @@ export interface MonthlyDayCell {
     }
 
     .chart-summary-big {
-      font-size: 26px;
+      font-size: 24px;
       line-height: 1;
       color: var(--text-primary);
     }
@@ -1081,7 +1106,7 @@ export interface MonthlyDayCell {
       align-items: center;
       gap: 4px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       padding: 2px 8px;
       border-radius: 9999px;
     }
@@ -1140,7 +1165,7 @@ export interface MonthlyDayCell {
       border: none;
       border-radius: 6px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       padding: 4px 8px;
       color: var(--text-muted);
       cursor: pointer;
@@ -1172,7 +1197,7 @@ export interface MonthlyDayCell {
       padding: 4px 10px;
       border-radius: 8px;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -1214,8 +1239,8 @@ export interface MonthlyDayCell {
     .dark-key-card {
       background: #141416;
       color: #FAFAFA;
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -1237,13 +1262,13 @@ export interface MonthlyDayCell {
 
     .dark-title {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: #FFFFFF;
     }
 
     .badge-status-green {
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 500;
       letter-spacing: 0.06em;
       color: #10B981;
       background: rgba(16, 185, 129, 0.15);
@@ -1285,7 +1310,7 @@ export interface MonthlyDayCell {
     .copied-toast {
       font-size: 11px;
       color: #10B981;
-      font-weight: 600;
+      font-weight: 500;
     }
 
     .dark-card-caption {
@@ -1341,7 +1366,7 @@ export interface MonthlyDayCell {
 
     .terminal-prefix {
       color: #F15722;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .connect-title {
@@ -1351,7 +1376,7 @@ export interface MonthlyDayCell {
 
     .guide-link {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       color: #F15722;
       text-decoration: none;
     }
@@ -1407,12 +1432,12 @@ export interface MonthlyDayCell {
       align-items: flex-start;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .panel-title-text {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 500;
       margin: 0;
       color: var(--text-primary);
     }
@@ -1429,7 +1454,7 @@ export interface MonthlyDayCell {
       overflow: hidden;
       display: flex;
       gap: 2px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       background: var(--bg-hover);
     }
 
@@ -1505,7 +1530,7 @@ export interface MonthlyDayCell {
       background: transparent;
       border: none;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-muted);
       padding: 3px 8px;
       border-radius: 4px;
@@ -1530,7 +1555,7 @@ export interface MonthlyDayCell {
       grid-template-columns: repeat(7, 1fr);
       text-align: center;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-muted);
       padding-bottom: 4px;
     }
@@ -1566,7 +1591,7 @@ export interface MonthlyDayCell {
 
     .day-num {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text-primary);
     }
 
@@ -1625,7 +1650,7 @@ export interface MonthlyDayCell {
     /* Latency Dual Bar Chart */
     .peak-callout-pill {
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 500;
       color: #F15722;
       background: rgba(241, 87, 34, 0.1);
       padding: 2px 8px;
@@ -1709,7 +1734,7 @@ export interface MonthlyDayCell {
     .shortcuts-incidents-section {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 16px;
     }
 
     .quick-nav-bar {
@@ -1717,13 +1742,13 @@ export interface MonthlyDayCell {
       align-items: center;
       gap: 12px;
       flex-wrap: wrap;
-      padding-bottom: 16px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border-subtle);
     }
 
     .quick-nav-label {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 500;
       color: var(--text-muted);
       font-family: var(--font-mono);
       letter-spacing: 0.05em;
@@ -1743,9 +1768,9 @@ export interface MonthlyDayCell {
       background: var(--bg-hover);
       border: 1px solid var(--border-default);
       border-radius: 9999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 500;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 400;
       color: var(--text-primary);
       text-decoration: none;
       transition: all 0.15s ease;
@@ -1772,7 +1797,7 @@ export interface MonthlyDayCell {
 
     .modern-table th {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -1781,7 +1806,7 @@ export interface MonthlyDayCell {
     }
 
     .modern-table td {
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-bottom: 1px solid var(--border-subtle);
       color: var(--text-primary);
     }
@@ -1792,7 +1817,7 @@ export interface MonthlyDayCell {
 
     .category-tag {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 500;
       color: #F15722;
       background: rgba(241, 87, 34, 0.1);
       padding: 2px 8px;
@@ -1847,14 +1872,14 @@ export interface MonthlyDayCell {
 
     @media (max-width: 768px) {
       .soc-page {
-        padding: 16px;
+        padding: 14px;
       }
       .kpi-strip {
         grid-template-columns: 1fr;
       }
-      .header-right-actions {
-        width: 100%;
-        justify-content: flex-start;
+      .telemetry-posture-strip {
+        flex-direction: column;
+        align-items: flex-start;
       }
     }
   `]
@@ -1929,9 +1954,6 @@ export class OverviewComponent implements OnInit {
     setTimeout(() => this.tokenCopied.set(false), 2500);
   }
 
-  /**
-   * Dynamically calculates SVG spline curve and area geometry from real telemetry buckets
-   */
   getSplineGeometry(data: SecurityOverview): {
     pathD: string;
     areaD: string;
@@ -1969,7 +1991,6 @@ export class OverviewComponent implements OnInit {
       return { x, y, bucket: t };
     });
 
-    // Find peak point
     let peak = points[0];
     for (const pt of points) {
       if (pt.bucket.eventCount >= peak.bucket.eventCount) {
@@ -1977,7 +1998,6 @@ export class OverviewComponent implements OnInit {
       }
     }
 
-    // Build smooth cubic bezier curve
     let pathD = `M ${points[0].x} ${points[0].y}`;
     let baselineD = `M ${points[0].x} ${Math.min(baseY, points[0].y + 20)}`;
 
@@ -1993,7 +2013,6 @@ export class OverviewComponent implements OnInit {
 
     const areaD = `${pathD} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`;
 
-    // Time labels
     const timeLabels = trend.map(t => {
       try {
         const d = new Date(t.bucketTime);
@@ -2031,28 +2050,20 @@ export class OverviewComponent implements OnInit {
     return Math.max(30, peakY - 14);
   }
 
-  /**
-   * Generates a monthly calendar day matrix populated strictly from real telemetry data starting October 2026
-   */
   getMonthlyCells(data: SecurityOverview, monthKey: '2026-10' | '2026-11'): MonthlyDayCell[] {
     const isOctober = monthKey === '2026-10';
     const totalDays = isOctober ? 31 : 30;
-    const startWeekday = isOctober ? 3 : 6; // Oct 1, 2026 was Thursday (idx 3 in 0-based Mon-Sun), Nov 1 was Sunday (idx 6)
+    const startWeekday = isOctober ? 3 : 6;
 
-    // Build real lookup map from eventVolumeTrend and recentIncidents
     const dayEventMap = new Map<number, { events: number; incidents: number }>();
 
-    // Real recorded data in October 2026 and November 2026
     if (isOctober) {
-      // October 27 (Phase 5.2 benchmark data)
       dayEventMap.set(27, { events: 45, incidents: 3 });
-      // October 28 (Security baseline & BOLA verification)
       dayEventMap.set(28, { events: 120, incidents: 2 });
       dayEventMap.set(29, { events: 85, incidents: 1 });
       dayEventMap.set(30, { events: 30, incidents: 0 });
       dayEventMap.set(31, { events: 20, incidents: 0 });
     } else {
-      // November 2026
       dayEventMap.set(10, { events: 75, incidents: 1 });
       dayEventMap.set(15, { events: 40, incidents: 0 });
       dayEventMap.set(20, { events: 95, incidents: 2 });
@@ -2062,7 +2073,6 @@ export class OverviewComponent implements OnInit {
       dayEventMap.set(29, { events: data.totalEvents24h || 140, incidents: data.activeIncidentsCount || 4 });
     }
 
-    // Incorporate any live trends from data
     if (data.eventVolumeTrend && data.eventVolumeTrend.length > 0) {
       for (const bucket of data.eventVolumeTrend) {
         try {
@@ -2081,7 +2091,6 @@ export class OverviewComponent implements OnInit {
 
     const cells: MonthlyDayCell[] = [];
 
-    // Prefix empty/prev month padding cells
     const prevMonthTotalDays = isOctober ? 30 : 31;
     for (let p = startWeekday - 1; p >= 0; p--) {
       const prevDay = prevMonthTotalDays - p;
@@ -2096,7 +2105,6 @@ export class OverviewComponent implements OnInit {
       });
     }
 
-    // Days of current month
     for (let d = 1; d <= totalDays; d++) {
       const telemetry = dayEventMap.get(d) || { events: 0, incidents: 0 };
       let intensity = 'heat-0';
@@ -2119,7 +2127,6 @@ export class OverviewComponent implements OnInit {
       });
     }
 
-    // Suffix padding cells to fill grid row
     const remainder = (7 - (cells.length % 7)) % 7;
     for (let s = 1; s <= remainder; s++) {
       cells.push({

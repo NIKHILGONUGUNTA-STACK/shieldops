@@ -44,7 +44,8 @@
   --bg-hover: #18181B;
   --bg-header: #0C0C10;
   --bg-sidebar: #0C0C10;
-  --bg-nav-active: #27272A;
+  --bg-nav-active: rgba(241, 87, 34, 0.12);
+  --text-nav-active: #F15722;
   --bg-input: #09090B;
   --bg-muted: #18181B;
   --bg-subtle: #18181B;
@@ -164,7 +165,8 @@
   --bg-hover: #EFECE4;
   --bg-header: #F5F2EB;
   --bg-sidebar: #FFFFFF;
-  --bg-nav-active: #18181B;
+  --bg-nav-active: #EFECE4;
+  --text-nav-active: #F15722;
   --bg-input: #FFFFFF;
   --bg-muted: #EDE9E0;
   --bg-subtle: #FAF8F4;
@@ -805,3 +807,17 @@ html, body {
 .service-account { background: rgba(0, 229, 163, 0.08); border: 1px solid rgba(0, 229, 163, 0.25); color: #059669; }
 .service-transaction { background: rgba(157, 123, 255, 0.08); border: 1px solid rgba(157, 123, 255, 0.25); color: #7c3aed; }
 .service-default { background: var(--bg-muted); border: 1px solid var(--border-default); color: var(--text-secondary); }
+
+/* Clean, modern typography - no heavy bold strokes */
+.font-bold, .font-semibold, b, strong {
+  font-weight: 500 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 500 !important;
+}
+
+.mono.font-bold, .mono.font-semibold {
+  font-weight: 500 !important;
+}
+

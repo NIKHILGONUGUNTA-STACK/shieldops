@@ -131,6 +131,9 @@ describe('OverviewComponent', () => {
   });
 
   it('should correctly calculate anomaly ratio percentage and numbers', () => {
+    apiSpy.getOverview.and.returnValue(of(mockOverviewData));
+    fixture = TestBed.createComponent(OverviewComponent);
+    component = fixture.componentInstance;
     expect(component.calculateAnomalyRatio(mockOverviewData)).toBe('5.8');
     expect(component.calculateAnomalyRatioNumber(mockOverviewData)).toBe(6);
   });
