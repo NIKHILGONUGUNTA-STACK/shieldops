@@ -28,6 +28,27 @@ export interface CalendarMonthGroup {
   busiestSummary: string;
 }
 
+export interface SplinePoint {
+  x: number;
+  y: number;
+  bucket: TimeSeriesBucket;
+  formattedTime: string;
+  eventCount: number;
+}
+
+export interface SplineGeometry {
+  pathD: string;
+  areaD: string;
+  baselineD: string;
+  peakX: number;
+  peakY: number;
+  peakCount: number;
+  peakLabel: string;
+  timeLabels: string[];
+  points: SplinePoint[];
+  isEmpty: boolean;
+}
+
 @Component({
   selector: 'app-overview',
   standalone: true,
@@ -179,17 +200,19 @@ export interface CalendarMonthGroup {
             <div class="chart-header-row">
               <div class="chart-title-stack">
                 <div class="title-with-pill">
-                  <h2 class="section-title">API Traffic & Threat Trajectory</h2>
-                  <span class="realtime-pill mono">REAL-TIME</span>
+                  <h2 class="section-title">API Traffic &amp; Threat Trajectory</h2>
+                  <span class="realtime-pill mono" [class.pulse-active]="trajectoryLoading()">
+                    {{ trajectoryLoading() ? 'SYNCING...' : 'REAL-TIME' }}
+                  </span>
                 </div>
                 <p class="section-subtitle text-muted">
-                  Gateway request volume vs anomaly spikes across active {{ selectedWindow() }}h window
+                  Gateway request volume vs anomaly spikes across active {{ getActiveWindowLabel() }}
                 </p>
                 <div class="chart-summary-line">
-                  <span class="chart-summary-big mono font-medium">{{ data.totalEvents24h | number }}</span>
-                  <span class="chart-summary-sub text-muted">evaluated events</span>
+                  <span class="chart-summary-big mono font-medium">{{ getTrajectoryTotalEvents(data) | number }}</span>
+                  <span class="chart-summary-sub text-muted">evaluated events ({{ getActiveWindowLabel() }})</span>
                   <span class="badge-pill-soft green-pill">
-                    <span class="arrow-up">&and;</span> {{ calculateAnomalyRatio(data) }}% anomaly ratio
+                    <span class="arrow-up">&and;</span> {{ getTrajectoryAnomalyRatio(data) }}% anomaly ratio
                   </span>
                 </div>
               </div>
@@ -199,19 +222,25 @@ export interface CalendarMonthGroup {
                   <span class="legend-indicator dot-orange">Evaluated events</span>
                   <span class="legend-indicator dot-gray">Security baseline</span>
                 </div>
-                <!-- Real-time Time Window Filter Buttons -->
+                <!-- Real-time Time Window Filter Buttons (Local to this card only, zero page refresh) -->
                 <div class="time-range-segmented">
-                  <button class="seg-btn" [class.active]="timeRange() === '6h'" (click)="setTimeRange('6h')">6H</button>
-                  <button class="seg-btn" [class.active]="timeRange() === '12h'" (click)="setTimeRange('12h')">12H</button>
-                  <button class="seg-btn" [class.active]="timeRange() === '24h'" (click)="setTimeRange('24h')">24H</button>
-                  <button class="seg-btn" [class.active]="timeRange() === '7d'" (click)="setTimeRange('7d')">7D</button>
+                  <button type="button" class="seg-btn" [class.active]="trajectoryRange() === '6h'" (click)="setTrajectoryRange('6h')">6H</button>
+                  <button type="button" class="seg-btn" [class.active]="trajectoryRange() === '12h'" (click)="setTrajectoryRange('12h')">12H</button>
+                  <button type="button" class="seg-btn" [class.active]="trajectoryRange() === '24h'" (click)="setTrajectoryRange('24h')">24H</button>
+                  <button type="button" class="seg-btn" [class.active]="trajectoryRange() === '7d'" (click)="setTrajectoryRange('7d')">7D</button>
                 </div>
               </div>
             </div>
 
-            <!-- Central Spline Curve SVG with Dynamic Real-time Peak Callout -->
+            <!-- Central Spline Curve SVG with Interactive Hover Pointer & Dynamic Real-time Peak Callout -->
             <div class="spline-chart-wrap" *ngIf="getSplineGeometry(data) as spline">
-              <svg class="bell-spline-svg" viewBox="0 0 620 220" preserveAspectRatio="none">
+              <svg
+                class="bell-spline-svg"
+                viewBox="0 0 620 220"
+                preserveAspectRatio="none"
+                (mousemove)="onChartMouseMove($event, spline.points)"
+                (mouseleave)="onChartMouseLeave()"
+              >
                 <defs>
                   <linearGradient id="peachGlowGradient" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stop-color="#F15722" stop-opacity="0.25"/>
@@ -237,6 +266,7 @@ export interface CalendarMonthGroup {
 
                 <!-- Translucent Area Fill Under Spline -->
                 <path
+                  *ngIf="spline.areaD"
                   [attr.d]="spline.areaD"
                   fill="url(#peachGlowGradient)"
                 />
@@ -250,8 +280,9 @@ export interface CalendarMonthGroup {
                   stroke-linecap="round"
                 />
 
-                <!-- Vertical Indicator Line at Real-time Peak -->
+                <!-- Vertical Indicator Line at Real-time Peak (shown when not hovering) -->
                 <line
+                  *ngIf="!hoverPoint() && !spline.isEmpty"
                   [attr.x1]="spline.peakX"
                   [attr.y1]="spline.peakY"
                   [attr.x2]="spline.peakX"
@@ -262,8 +293,9 @@ export interface CalendarMonthGroup {
                   stroke-opacity="0.7"
                 />
 
-                <!-- Active Peak Anchor Dot -->
+                <!-- Active Peak Anchor Dot (shown when not hovering) -->
                 <circle
+                  *ngIf="!hoverPoint() && !spline.isEmpty"
                   [attr.cx]="spline.peakX"
                   [attr.cy]="spline.peakY"
                   r="4"
@@ -271,10 +303,34 @@ export interface CalendarMonthGroup {
                   stroke="#F15722"
                   stroke-width="2.5"
                 />
+
+                <!-- Interactive Hover Vertical Pointer Line -->
+                <line
+                  *ngIf="hoverPoint() as hp"
+                  [attr.x1]="hp.x"
+                  y1="35"
+                  [attr.x2]="hp.x"
+                  y2="195"
+                  stroke="#F15722"
+                  stroke-width="1.5"
+                  stroke-dasharray="3 3"
+                />
+
+                <!-- Interactive Hover Active Point Indicator Dot -->
+                <circle
+                  *ngIf="hoverPoint() as hp"
+                  [attr.cx]="hp.x"
+                  [attr.cy]="hp.y"
+                  r="5.5"
+                  fill="#F15722"
+                  stroke="#FFFFFF"
+                  stroke-width="2.5"
+                />
               </svg>
 
-              <!-- Dynamic Real-time Pinned Peak Tooltip Callout -->
+              <!-- Dynamic Real-time Pinned Peak Tooltip Callout (Visible when not hovering) -->
               <div
+                *ngIf="!hoverPoint() && !spline.isEmpty"
                 class="peak-callout-badge"
                 [style.left.px]="getPeakCalloutLeft(spline.peakX)"
                 [style.top.px]="getPeakCalloutTop(spline.peakY)"
@@ -283,9 +339,54 @@ export interface CalendarMonthGroup {
                 <span>Peak {{ spline.peakCount }} events &bull; {{ spline.peakLabel }}</span>
               </div>
 
+              <!-- Interactive Hover Pointer Tooltip with Detailed Telemetry -->
+              <div
+                *ngIf="hoverPoint() as hp"
+                class="trajectory-hover-tooltip"
+                [style.left.px]="getTooltipLeft(hp.x)"
+                [style.top.px]="getTooltipTop(hp.y)"
+              >
+                <div class="tooltip-time mono">{{ hp.formattedTime }}</div>
+                <div class="tooltip-val mono font-medium">
+                  <span class="tooltip-dot"></span>
+                  {{ hp.bucket.eventCount | number }} evaluated requests
+                </div>
+                <div class="tooltip-threat mono">
+                  {{ getThreatLevel(hp.bucket.eventCount) }}
+                </div>
+              </div>
+
               <!-- Time Axis Labels derived from real telemetry buckets -->
               <div class="spline-x-axis">
                 <span *ngFor="let lbl of spline.timeLabels">{{ lbl }}</span>
+              </div>
+
+              <!-- Real-time Stats Strip Under the Graph (Past 6h / 12h / 24h / 7d sync) -->
+              <div class="trajectory-metrics-strip">
+                <div class="traj-stat-item">
+                  <span class="traj-stat-label">WINDOW</span>
+                  <span class="traj-stat-val mono">{{ getActiveWindowLabel() | uppercase }}</span>
+                </div>
+                <div class="traj-stat-divider"></div>
+                <div class="traj-stat-item">
+                  <span class="traj-stat-label">PEAK TRAFFIC</span>
+                  <span class="traj-stat-val mono">{{ getTrajectoryPeakEvents(data) | number }} req/bucket</span>
+                </div>
+                <div class="traj-stat-divider"></div>
+                <div class="traj-stat-item">
+                  <span class="traj-stat-label">PEAK TIME</span>
+                  <span class="traj-stat-val mono">{{ getTrajectoryPeakTime(data) }}</span>
+                </div>
+                <div class="traj-stat-divider"></div>
+                <div class="traj-stat-item">
+                  <span class="traj-stat-label">AVG VELOCITY</span>
+                  <span class="traj-stat-val mono">{{ getTrajectoryAvgVelocity(data) | number }} req/h</span>
+                </div>
+                <div class="traj-stat-divider"></div>
+                <div class="traj-stat-item">
+                  <span class="traj-stat-label">STATUS</span>
+                  <span class="traj-stat-val text-green mono">&bull; REALTIME LIVE</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1132,6 +1233,109 @@ export interface CalendarMonthGroup {
       padding: 6px 10px 0;
     }
 
+    .pulse-active {
+      animation: pulseSync 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Interactive Hover Pointer Tooltip */
+    .trajectory-hover-tooltip {
+      position: absolute;
+      background: #18181B;
+      color: #FAFAFA;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      transform: translate(-50%, -100%);
+      white-space: nowrap;
+      z-index: 25;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      transition: left 0.04s ease-out, top 0.04s ease-out;
+    }
+
+    :root[data-theme='dark'] .trajectory-hover-tooltip {
+      background: #27272A;
+      border: 1px solid #3F3F46;
+    }
+
+    .tooltip-time {
+      font-size: 10px;
+      color: #A1A1AA;
+      letter-spacing: 0.04em;
+    }
+
+    .tooltip-val {
+      font-size: 12px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tooltip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #F15722;
+      box-shadow: 0 0 6px #F15722;
+    }
+
+    .tooltip-threat {
+      font-size: 10px;
+      color: #FDBA74;
+    }
+
+    /* Real-time Trajectory Stats Strip Under the Graph */
+    .trajectory-metrics-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .traj-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .traj-stat-label {
+      font-size: 9px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .traj-stat-val {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .traj-stat-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+    }
+
+    .text-green {
+      color: #10B981 !important;
+    }
+
     /* Right Stack */
     .right-stack-col {
       display: flex;
@@ -1904,6 +2108,13 @@ export class OverviewComponent implements OnInit {
   readonly selectedMonth = signal<'2026-10' | '2026-11'>('2026-10');
   readonly tokenCopied = signal<boolean>(false);
 
+  // Trajectory Card Local Real-time Signals (No page-wide refresh)
+  readonly trajectoryRange = signal<string>('24h');
+  readonly trajectoryHours = signal<number>(24);
+  readonly trajectoryOverview = signal<SecurityOverview | null>(null);
+  readonly trajectoryLoading = signal<boolean>(false);
+  readonly hoverPoint = signal<SplinePoint | null>(null);
+
   ngOnInit(): void {
     this.loadOverview();
   }
@@ -1936,9 +2147,128 @@ export class OverviewComponent implements OnInit {
 
   setTimeRange(range: string): void {
     this.timeRange.set(range);
+    this.setTrajectoryRange(range);
+  }
+
+  setTrajectoryRange(range: string): void {
+    this.trajectoryRange.set(range);
     const hours = range === '6h' ? 6 : (range === '12h' ? 12 : (range === '24h' ? 24 : 168));
-    this.selectedWindow.set(hours);
-    this.loadOverview();
+    this.trajectoryHours.set(hours);
+    this.trajectoryLoading.set(true);
+
+    this.api.getOverview(hours).subscribe({
+      next: (res) => {
+        this.trajectoryOverview.set(res);
+        this.trajectoryLoading.set(false);
+      },
+      error: () => {
+        this.trajectoryLoading.set(false);
+      }
+    });
+  }
+
+  getActiveTrajectoryData(fallback: SecurityOverview): SecurityOverview {
+    return this.trajectoryOverview() || fallback;
+  }
+
+  getTrajectoryTotalEvents(data: SecurityOverview): number {
+    const active = this.getActiveTrajectoryData(data);
+    if (active.eventVolumeTrend && active.eventVolumeTrend.length > 0) {
+      return active.eventVolumeTrend.reduce((sum, b) => sum + b.eventCount, 0);
+    }
+    return active.totalEvents24h || 0;
+  }
+
+  getTrajectoryAnomalies(data: SecurityOverview): number {
+    const active = this.getActiveTrajectoryData(data);
+    return active.totalAnomalies24h || 0;
+  }
+
+  getTrajectoryAnomalyRatio(data: SecurityOverview): string {
+    const total = this.getTrajectoryTotalEvents(data);
+    const anomalies = this.getTrajectoryAnomalies(data);
+    if (!total || total === 0) return '0.0';
+    return ((anomalies / total) * 100).toFixed(1);
+  }
+
+  getActiveWindowLabel(): string {
+    switch (this.trajectoryRange()) {
+      case '6h': return 'past 6 hrs';
+      case '12h': return 'past 12 hrs';
+      case '24h': return 'past 24 hrs';
+      case '7d': return 'past 7 days';
+      default: return 'past 24 hrs';
+    }
+  }
+
+  getTrajectoryPeakEvents(data: SecurityOverview): number {
+    const active = this.getActiveTrajectoryData(data);
+    const trend = active.eventVolumeTrend || [];
+    if (trend.length === 0) return active.totalAnomalies24h || 0;
+    return Math.max(...trend.map(t => t.eventCount));
+  }
+
+  getTrajectoryPeakTime(data: SecurityOverview): string {
+    const active = this.getActiveTrajectoryData(data);
+    const trend = active.eventVolumeTrend || [];
+    if (trend.length === 0) return 'N/A';
+    let peak = trend[0];
+    for (const b of trend) {
+      if (b.eventCount >= peak.eventCount) peak = b;
+    }
+    try {
+      const d = new Date(peak.bucketTime);
+      return `${d.getHours().toString().padStart(2, '0')}:00 UTC`;
+    } catch {
+      return peak.bucketTime;
+    }
+  }
+
+  getTrajectoryAvgVelocity(data: SecurityOverview): number {
+    const total = this.getTrajectoryTotalEvents(data);
+    const hours = this.trajectoryHours() || 24;
+    return Math.round(total / Math.max(1, hours));
+  }
+
+  onChartMouseMove(event: MouseEvent, points: SplinePoint[]): void {
+    if (!points || points.length === 0) {
+      this.hoverPoint.set(null);
+      return;
+    }
+    const svg = event.currentTarget as SVGSVGElement;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const mouseX = ((event.clientX - rect.left) / rect.width) * 620;
+
+    let nearest = points[0];
+    let minDist = Math.abs(points[0].x - mouseX);
+    for (let i = 1; i < points.length; i++) {
+      const dist = Math.abs(points[i].x - mouseX);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = points[i];
+      }
+    }
+    this.hoverPoint.set(nearest);
+  }
+
+  onChartMouseLeave(): void {
+    this.hoverPoint.set(null);
+  }
+
+  getTooltipLeft(pointX: number): number {
+    return Math.max(30, Math.min(480, pointX - 60));
+  }
+
+  getTooltipTop(pointY: number): number {
+    return Math.max(25, pointY - 65);
+  }
+
+  getThreatLevel(events: number): string {
+    if (events >= 100) return 'Critical anomaly surge';
+    if (events >= 40) return 'Elevated traffic rate';
+    if (events > 0) return 'Standard baseline traffic';
+    return 'Zero traffic recorded';
   }
 
   refresh(): void {
@@ -1962,27 +2292,23 @@ export class OverviewComponent implements OnInit {
     setTimeout(() => this.tokenCopied.set(false), 2500);
   }
 
-  getSplineGeometry(data: SecurityOverview): {
-    pathD: string;
-    areaD: string;
-    baselineD: string;
-    peakX: number;
-    peakY: number;
-    peakCount: number;
-    peakLabel: string;
-    timeLabels: string[];
-  } {
-    const trend = data.eventVolumeTrend || [];
+  getSplineGeometry(data: SecurityOverview): SplineGeometry {
+    const active = this.getActiveTrajectoryData(data);
+    const trend = active.eventVolumeTrend || [];
+
     if (trend.length === 0) {
+      const labels = this.generateWindowTimeLabels(this.trajectoryHours());
       return {
-        pathD: 'M 30 195 C 120 192, 220 188, 300 178 C 360 160, 395 38, 430 38 C 460 38, 490 150, 600 188',
-        areaD: 'M 30 195 C 120 192, 220 188, 300 178 C 360 160, 395 38, 430 38 C 460 38, 490 150, 600 188 L 600 195 L 30 195 Z',
-        baselineD: 'M 30 195 C 100 190, 180 185, 260 175 C 320 160, 360 140, 420 135 C 460 140, 520 175, 600 190',
-        peakX: 430,
-        peakY: 38,
-        peakCount: data.totalAnomalies24h || 312,
-        peakLabel: 'Peak Threat Window',
-        timeLabels: ['T-24h', 'T-18h', 'T-12h', 'T-6h', 'Now']
+        pathD: 'M 30 195 L 600 195',
+        areaD: '',
+        baselineD: 'M 30 195 L 600 195',
+        peakX: 315,
+        peakY: 195,
+        peakCount: 0,
+        peakLabel: '0 events in active window',
+        timeLabels: labels,
+        points: [],
+        isEmpty: true
       };
     }
 
@@ -1990,13 +2316,26 @@ export class OverviewComponent implements OnInit {
     const endX = 600;
     const width = endX - startX;
     const baseY = 195;
-    const maxVal = Math.max(...trend.map(t => t.eventCount), 10);
-    const height = 155;
+    const maxVal = Math.max(...trend.map(t => t.eventCount), 1);
+    const height = 150;
 
-    const points = trend.map((t, idx) => {
-      const x = startX + (idx / Math.max(1, trend.length - 1)) * width;
+    const points: SplinePoint[] = trend.map((t, idx) => {
+      const x = trend.length === 1 ? 315 : startX + (idx / Math.max(1, trend.length - 1)) * width;
       const y = baseY - (t.eventCount / maxVal) * height;
-      return { x, y, bucket: t };
+
+      let formattedTime = t.bucketTime;
+      try {
+        const d = new Date(t.bucketTime);
+        formattedTime = `${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')} UTC`;
+      } catch {}
+
+      return {
+        x: Math.round(x),
+        y: Math.max(35, Math.min(195, Math.round(y))),
+        bucket: t,
+        formattedTime,
+        eventCount: t.eventCount
+      };
     });
 
     let peak = points[0];
@@ -2006,48 +2345,61 @@ export class OverviewComponent implements OnInit {
       }
     }
 
-    let pathD = `M ${points[0].x} ${points[0].y}`;
-    let baselineD = `M ${points[0].x} ${Math.min(baseY, points[0].y + 20)}`;
+    let pathD = '';
+    let baselineD = '';
+    let areaD = '';
 
-    for (let i = 0; i < points.length - 1; i++) {
-      const p0 = points[i];
-      const p1 = points[i + 1];
-      const cx = p0.x + (p1.x - p0.x) / 2;
-      pathD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
-      const base0Y = Math.min(baseY, p0.y + 20);
-      const base1Y = Math.min(baseY, p1.y + 20);
-      baselineD += ` C ${cx} ${base0Y}, ${cx} ${base1Y}, ${p1.x} ${base1Y}`;
+    if (points.length === 1) {
+      pathD = `M 30 195 Q 315 ${points[0].y} 600 195`;
+      baselineD = `M 30 195 Q 315 ${Math.min(195, points[0].y + 25)} 600 195`;
+      areaD = `${pathD} L 600 195 L 30 195 Z`;
+    } else {
+      pathD = `M ${points[0].x} ${points[0].y}`;
+      baselineD = `M ${points[0].x} ${Math.min(baseY, points[0].y + 20)}`;
+
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        const cx = (p0.x + p1.x) / 2;
+        pathD += ` C ${cx} ${p0.y}, ${cx} ${p1.y}, ${p1.x} ${p1.y}`;
+        const base0Y = Math.min(baseY, p0.y + 20);
+        const base1Y = Math.min(baseY, p1.y + 20);
+        baselineD += ` C ${cx} ${base0Y}, ${cx} ${base1Y}, ${p1.x} ${base1Y}`;
+      }
+
+      areaD = `${pathD} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`;
     }
 
-    const areaD = `${pathD} L ${points[points.length - 1].x} ${baseY} L ${points[0].x} ${baseY} Z`;
-
-    const timeLabels = trend.map(t => {
+    const timeLabels = points.map(p => {
       try {
-        const d = new Date(t.bucketTime);
+        const d = new Date(p.bucket.bucketTime);
         return `${d.getHours().toString().padStart(2, '0')}:00`;
       } catch {
-        return t.bucketTime;
+        return p.bucket.bucketTime;
       }
     });
-
-    let peakTimeStr = 'Peak Window';
-    try {
-      const pd = new Date(peak.bucket.bucketTime);
-      peakTimeStr = `${pd.getHours().toString().padStart(2, '0')}:00 UTC`;
-    } catch {
-      peakTimeStr = peak.bucket.bucketTime;
-    }
 
     return {
       pathD,
       areaD,
       baselineD,
-      peakX: Math.round(peak.x),
-      peakY: Math.round(peak.y),
+      peakX: peak.x,
+      peakY: peak.y,
       peakCount: peak.bucket.eventCount,
-      peakLabel: peakTimeStr,
-      timeLabels: timeLabels.slice(0, 7)
+      peakLabel: peak.formattedTime,
+      timeLabels: timeLabels.length > 7 ? timeLabels.filter((_, idx) => idx % Math.ceil(timeLabels.length / 7) === 0) : timeLabels,
+      points,
+      isEmpty: false
     };
+  }
+
+  generateWindowTimeLabels(hours: number): string[] {
+    const labels: string[] = [];
+    const step = Math.max(1, Math.round(hours / 6));
+    for (let h = hours; h >= 0; h -= step) {
+      labels.push(h === 0 ? 'Now' : `T-${h}h`);
+    }
+    return labels;
   }
 
   getPeakCalloutLeft(peakX: number): number {

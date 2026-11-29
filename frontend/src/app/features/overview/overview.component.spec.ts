@@ -160,4 +160,36 @@ describe('OverviewComponent', () => {
     expect(decCurrentMonthCells.length).toBe(31);
     expect(decCurrentMonthCells.every(c => c.isFutureBlocked)).toBeTrue();
   });
+
+  it('should handle trajectory card local filtering and interactive hover details without page-wide refresh', () => {
+    apiSpy.getOverview.and.returnValue(of(mockOverviewData));
+    fixture = TestBed.createComponent(OverviewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Trigger local 6H filter
+    component.setTrajectoryRange('6h');
+    expect(component.trajectoryRange()).toBe('6h');
+    expect(component.trajectoryHours()).toBe(6);
+    expect(component.getActiveWindowLabel()).toBe('past 6 hrs');
+    expect(apiSpy.getOverview).toHaveBeenCalledWith(6);
+    // Global page loading state remains false (zero whole-page reload)
+    expect(component.loading()).toBeFalse();
+
+    // Spline geometry calculation
+    const spline = component.getSplineGeometry(mockOverviewData);
+    expect(spline.points.length).toBe(1);
+    expect(spline.peakCount).toBe(45);
+    expect(spline.isEmpty).toBeFalse();
+
+    // Hover interaction
+    expect(component.hoverPoint()).toBeNull();
+    component.hoverPoint.set(spline.points[0]);
+    expect(component.hoverPoint()?.eventCount).toBe(45);
+    expect(component.getThreatLevel(45)).toBe('Elevated traffic rate');
+
+    // Mouse leave clears hover
+    component.onChartMouseLeave();
+    expect(component.hoverPoint()).toBeNull();
+  });
 });
