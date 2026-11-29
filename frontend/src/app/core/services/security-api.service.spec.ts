@@ -1027,6 +1027,61 @@ describe('SecurityApiService', () => {
     });
   });
 
+  describe('Phase 8.4: Graph Threat Intelligence', () => {
+    it('should query graph topology, syndicates, blast radius, and quarantine endpoint', () => {
+      // 1. Topology
+      service.getGraphTopology().subscribe(topo => {
+        expect(topo.totalNodes).toBe(3);
+        expect(topo.totalClusters).toBe(1);
+      });
+      const req1 = httpTesting.expectOne(`${environment.apiBaseUrl}/api/v1/security/graph/topology`);
+      expect(req1.request.method).toBe('GET');
+      req1.flush({
+        nodes: [{ id: 'ip:1', nodeType: 'IP_ADDRESS', label: '1.1.1.1', riskScore: 80, centralityScore: 0.5 }],
+        edges: [],
+        clusters: [{ id: 'SYND-01', name: 'Ring 1', riskScore: 80, nodeIds: ['ip:1'], primaryThreatVector: 'BOLA' }],
+        totalNodes: 3,
+        totalEdges: 0,
+        totalClusters: 1,
+        analyzedAt: '2026-11-29T12:00:00Z'
+      });
+
+      // 2. Syndicates
+      service.getSyndicates().subscribe(list => {
+        expect(list.length).toBe(1);
+        expect(list[0].id).toBe('SYND-01');
+      });
+      const req2 = httpTesting.expectOne(`${environment.apiBaseUrl}/api/v1/security/graph/syndicates`);
+      expect(req2.request.method).toBe('GET');
+      req2.flush([{ id: 'SYND-01', name: 'Ring 1', riskScore: 80, nodeIds: ['ip:1'], primaryThreatVector: 'BOLA' }]);
+
+      // 3. Blast Radius
+      service.getBlastRadius('ip:1', 3).subscribe(report => {
+        expect(report.seedNodeId).toBe('ip:1');
+        expect(report.totalReachableNodes).toBe(5);
+      });
+      const req3 = httpTesting.expectOne(`${environment.apiBaseUrl}/api/v1/security/graph/blast-radius/ip%3A1?maxDepth=3`);
+      expect(req3.request.method).toBe('GET');
+      req3.flush({
+        seedNodeId: 'ip:1',
+        totalReachableNodes: 5,
+        reachableAccounts: ['ACC-1'],
+        estimatedFinancialExposureUsd: 5000,
+        estimatedFinancialExposureInr: 420000,
+        compromisedEntities: [],
+        maxHopDepth: 2,
+        quarantineCandidateNodeIds: ['ip:1']
+      });
+
+      // 4. Quarantine
+      service.quarantineSyndicate('SYND-01', { reason: 'Test Ban', banIps: true, revokeTokens: true }).subscribe();
+      const req4 = httpTesting.expectOne(`${environment.apiBaseUrl}/api/v1/security/graph/syndicates/SYND-01/quarantine`);
+      expect(req4.request.method).toBe('POST');
+      expect(req4.request.body.reason).toBe('Test Ban');
+      req4.flush(null);
+    });
+  });
+
   describe('Error Handling', () => {
     it('should map RFC 7807 ProblemDetail from HTTP error', () => {
       service.getOverview(24).subscribe({

@@ -1,5 +1,6 @@
 package com.aegis.gateway.telemetry;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 public record SecurityEventPageResponse(
@@ -10,4 +11,9 @@ public record SecurityEventPageResponse(
     int totalPages,
     boolean hasNext,
     boolean hasPrevious
-) {}
+) {
+    @JsonProperty("events")
+    public List<SecurityEventResponse> events() {
+        return content;
+    }
+}

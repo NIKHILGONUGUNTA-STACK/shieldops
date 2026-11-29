@@ -270,7 +270,7 @@ export class AttacksComponent implements OnInit {
 
     this.api.getEvents({ anomalyFlags: 'true', page: 0, size: 50 }).subscribe({
       next: (page) => {
-        this.events = page.events || [];
+        this.events = page.events || page.content || [];
         this.loading = false;
       },
       error: (err) => {

@@ -865,7 +865,7 @@ export class CampaignsComponent implements OnInit {
 
     this.api.getCampaigns({ page: 0, size: 50 }).subscribe({
       next: (page) => {
-        this.campaigns = page.content || [];
+        this.campaigns = page.content || (page as any).campaigns || [];
         this.applyFilters();
         this.loading = false;
       },

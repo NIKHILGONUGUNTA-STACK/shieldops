@@ -514,6 +514,26 @@ public class IncidentRepository {
             .query((rs, rowNum) -> mapRowToIncident(rs)).list();
     }
 
+    public List<DetectionEvidence> findAllEvidence(int page, int size) {
+        int boundedPage = Math.max(0, page);
+        int boundedSize = Math.min(Math.max(1, size), 200);
+        int offset = boundedPage * boundedSize;
+
+        String sql = """
+            SELECT id, incident_id, rule_id, rule_version, evaluated_at,
+                   confidence_score, severity, trigger_condition, observed_count,
+                   window_seconds, distinct_resources, evidence_details,
+                   contributing_event_ids, created_at
+            FROM security_data.detection_evidence
+            ORDER BY evaluated_at DESC, id DESC
+            LIMIT :limit OFFSET :offset
+            """;
+        return jdbcClient.sql(sql)
+            .param("limit", boundedSize)
+            .param("offset", offset)
+            .query((rs, rowNum) -> mapRowToEvidence(rs)).list();
+    }
+
     public List<DetectionEvidence> findEvidenceByIncidentId(UUID incidentId) {
         String sql = """
             SELECT id, incident_id, rule_id, rule_version, evaluated_at,

@@ -141,6 +141,7 @@ export interface SecurityEventResponse {
 
 export interface SecurityEventPageResponse {
   events: SecurityEventResponse[];
+  content?: SecurityEventResponse[];
   page: number;
   size: number;
   totalElements: number;
@@ -934,6 +935,7 @@ export interface CampaignResponse {
 
 export interface CampaignPageResponse {
   content: CampaignResponse[];
+  campaigns?: CampaignResponse[];
   totalElements: number;
   totalPages: number;
   page: number;
@@ -1557,4 +1559,75 @@ export interface ConsensusVerificationResult {
   conflictCount: number;
   lastConsensusTime: string;
 }
+
+// ============================================================================
+// Phase 8.4: Real-Time Graph Threat Intelligence & Syndicate Detection
+// ============================================================================
+
+export type GraphNodeType = 'IP_ADDRESS' | 'JWT_SUBJECT' | 'CUSTOMER_ID' | 'ACCOUNT_ID' | 'API_ROUTE' | 'DEVICE_FINGERPRINT';
+export type GraphEdgeType = 'ACCESSED' | 'TRANSFERRED_TO' | 'AUTHED_FROM' | 'TARGETED';
+
+export interface GraphNode {
+  id: string;
+  nodeType: GraphNodeType;
+  label: string;
+  riskScore: number;
+  clusterId?: string;
+  centralityScore: number;
+  metadata?: { [key: string]: any };
+}
+
+export interface GraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  edgeType: GraphEdgeType;
+  weight: number;
+  eventCount: number;
+  lastObservedAt: string;
+  metadata?: { [key: string]: any };
+}
+
+export interface SyndicateCluster {
+  id: string;
+  name: string;
+  riskScore: number;
+  nodeIds: string[];
+  primaryThreatVector: string;
+  distinctIps: number;
+  distinctAccounts: number;
+  totalFinancialVolumeUsd: number;
+  totalFinancialVolumeInr: number;
+  quarantined: boolean;
+  detectedAt: string;
+}
+
+export interface BlastRadiusReport {
+  seedNodeId: string;
+  seedNodeType?: GraphNodeType;
+  totalReachableNodes: number;
+  reachableAccounts: string[];
+  estimatedFinancialExposureUsd: number;
+  estimatedFinancialExposureInr: number;
+  compromisedEntities: string[];
+  maxHopDepth: number;
+  quarantineCandidateNodeIds: string[];
+}
+
+export interface SecurityGraphTopology {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+  clusters: SyndicateCluster[];
+  totalNodes: number;
+  totalEdges: number;
+  totalClusters: number;
+  analyzedAt: string;
+}
+
+export interface QuarantineClusterRequest {
+  reason?: string;
+  banIps?: boolean;
+  revokeTokens?: boolean;
+}
+
 

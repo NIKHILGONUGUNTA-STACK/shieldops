@@ -245,7 +245,7 @@ public class CampaignRepository {
 
     public long countCampaigns() {
         return jdbcClient.sql("SELECT COUNT(*) FROM security_data.exfiltration_campaigns")
-            .query(Long.class).single();
+                .query(Long.class).single();
     }
 
     @Transactional

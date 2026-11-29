@@ -104,6 +104,16 @@ public class SecurityIncidentController {
         return ResponseEntity.ok(evidence);
     }
 
+    @GetMapping(value = {"/api/v1/security/evidence", "/security/evidence"}, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAnyRole('SECURITY_ANALYST', 'SECURITY_ADMIN')")
+    public ResponseEntity<List<EvidenceResponse>> getAllEvidence(
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "100") int size) {
+        List<EvidenceResponse> evidence = incidentRepository.findAllEvidence(page, size)
+            .stream().map(EvidenceResponse::from).toList();
+        return ResponseEntity.ok(evidence);
+    }
+
     @GetMapping(value = {"/api/v1/security/incidents/{id}/history", "/security/incidents/{id}/history"}, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAnyRole('SECURITY_ANALYST', 'SECURITY_ADMIN')")
     public ResponseEntity<List<IncidentStatusHistoryResponse>> getIncidentHistory(@PathVariable("id") String idStr) {

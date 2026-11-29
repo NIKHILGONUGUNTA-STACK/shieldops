@@ -256,4 +256,29 @@ class SecurityIncidentControllerTest {
             .andExpect(jsonPath("$", hasSize(1)))
             .andExpect(jsonPath("$[0].policyRule").value("RULE_BOLA_POLICY"));
     }
+
+    @Test
+    void listAllEvidenceEndpoint() throws Exception {
+        UUID incId = UUID.randomUUID();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        SecurityIncident inc = new SecurityIncident(
+            incId, "fp-ev", "RULE-RATE-01", "1.0.0", "RATE_ABUSE", "HIGH",
+            IncidentStatus.OPEN, "IP", "10.0.0.99", now, now, 1, "Rate abuse", now, now
+        );
+        incidentRepository.saveIncident(inc);
+
+        DetectionEvidence ev = new DetectionEvidence(
+            UUID.randomUUID(), incId, "RULE-RATE-01", "1.0.0", now,
+            0.95, "HIGH", "Rate exceeded limit", 15, 60, 2,
+            "{\"threshold\":10,\"observed\":15}", List.of(UUID.randomUUID()), now
+        );
+        incidentRepository.saveEvidence(ev);
+
+        mockMvc.perform(get("/api/v1/security/evidence")
+                .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_SECURITY_ANALYST"))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$", hasSize(1)))
+            .andExpect(jsonPath("$[0].ruleId").value("RULE-RATE-01"))
+            .andExpect(jsonPath("$[0].severity").value("HIGH"));
+    }
 }

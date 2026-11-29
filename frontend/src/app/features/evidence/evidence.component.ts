@@ -289,9 +289,29 @@ export class EvidenceComponent implements OnInit {
     this.loading = true;
     this.error = null;
 
+    if (this.api && typeof this.api.getAllEvidence === 'function') {
+      this.api.getAllEvidence({ page: 0, size: 100 }).subscribe({
+        next: (evidence) => {
+          if (evidence && evidence.length > 0) {
+            this.evidenceList = evidence;
+            this.loading = false;
+          } else {
+            this.fallbackLoadFromIncidents();
+          }
+        },
+        error: () => {
+          this.fallbackLoadFromIncidents();
+        }
+      });
+    } else {
+      this.fallbackLoadFromIncidents();
+    }
+  }
+
+  private fallbackLoadFromIncidents(): void {
     this.api.getIncidents({ page: 0, size: 20 }).subscribe({
       next: (page) => {
-        const incidents = page.incidents || [];
+        const incidents = page.incidents || page.content || [];
         if (incidents.length === 0) {
           this.evidenceList = [];
           this.loading = false;

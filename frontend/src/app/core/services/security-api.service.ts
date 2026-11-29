@@ -91,7 +91,13 @@ import {
   FederatedPolicyPayload,
   ConsensusVerificationResult,
   FederatedPolicyType,
-  FederatedPolicyAction
+  FederatedPolicyAction,
+  GraphNode,
+  GraphEdge,
+  SyndicateCluster,
+  BlastRadiusReport,
+  SecurityGraphTopology,
+  QuarantineClusterRequest
 } from '../models/security.models';
 
 @Injectable({
@@ -159,7 +165,17 @@ export class SecurityApiService {
     }
 
     return this.http.get<SecurityEventPageResponse>(`${this.baseUrl}/api/v1/security/events`, { params })
-      .pipe(catchError(this.handleError));
+      .pipe(
+        map(res => {
+          const list = (res as any)?.content || res?.events || [];
+          return {
+            ...res,
+            events: list,
+            content: list
+          } as SecurityEventPageResponse;
+        }),
+        catchError(this.handleError)
+      );
   }
 
   /**
@@ -756,7 +772,30 @@ export class SecurityApiService {
 
     return this.http.get<CampaignPageResponse>(`${this.baseUrl}/api/v1/security/campaigns`, {
       params: httpParams
-    }).pipe(catchError(this.handleError));
+    }).pipe(
+      map(res => {
+        const list = (res as any)?.campaigns || res?.content || [];
+        return {
+          ...res,
+          campaigns: list,
+          content: list
+        } as CampaignPageResponse;
+      }),
+      catchError(this.handleError)
+    );
+  }
+
+  /**
+   * GET /api/v1/security/evidence
+   * Retrieves paginated detection evidence across all incidents.
+   */
+  getAllEvidence(params?: { page?: number; size?: number }): Observable<EvidenceResponse[]> {
+    let httpParams = new HttpParams();
+    if (params?.page !== undefined) httpParams = httpParams.set('page', params.page.toString());
+    if (params?.size !== undefined) httpParams = httpParams.set('size', params.size.toString());
+
+    return this.http.get<EvidenceResponse[]>(`${this.baseUrl}/api/v1/security/evidence`, { params: httpParams })
+      .pipe(catchError(this.handleError));
   }
 
   /**
@@ -1203,6 +1242,52 @@ export class SecurityApiService {
   broadcastFederatedPolicy(req: { type: FederatedPolicyType; action: FederatedPolicyAction; payloadJson: string }): Observable<FederatedPolicyPayload> {
     return this.http.post<FederatedPolicyPayload>(`${this.baseUrl}/api/v1/security/federation/broadcast`, req)
       .pipe(catchError(this.handleError));
+  }
+
+  // ============================================================================
+  // Phase 8.4: Real-Time Graph Threat Intelligence & Syndicate Detection
+  // ============================================================================
+
+  /**
+   * GET /api/v1/security/graph/topology
+   * Retrieves real-time security graph nodes, edges, and clusters.
+   */
+  getGraphTopology(): Observable<SecurityGraphTopology> {
+    return this.http.get<SecurityGraphTopology>(`${this.baseUrl}/api/v1/security/graph/topology`)
+      .pipe(catchError(this.handleError));
+  }
+
+  /**
+   * GET /api/v1/security/graph/syndicates
+   * Retrieves all detected syndicate fraud rings and coordinated attack clusters.
+   */
+  getSyndicates(): Observable<SyndicateCluster[]> {
+    return this.http.get<SyndicateCluster[]>(`${this.baseUrl}/api/v1/security/graph/syndicates`)
+      .pipe(catchError(this.handleError));
+  }
+
+  /**
+   * GET /api/v1/security/graph/blast-radius/{nodeId}
+   * Computes reachability, compromised entities, and financial exposure starting from seed node.
+   */
+  getBlastRadius(nodeId: string, maxDepth = 3): Observable<BlastRadiusReport> {
+    const params = new HttpParams().set('maxDepth', maxDepth.toString());
+    return this.http.get<BlastRadiusReport>(
+      `${this.baseUrl}/api/v1/security/graph/blast-radius/${encodeURIComponent(nodeId)}`,
+      { params }
+    ).pipe(catchError(this.handleError));
+  }
+
+  /**
+   * POST /api/v1/security/graph/syndicates/{clusterId}/quarantine
+   * Dispatches autonomous SOAR containment (WAF IP ban + token revocation) for all syndicate members.
+   */
+  quarantineSyndicate(clusterId: string, req?: QuarantineClusterRequest): Observable<void> {
+    const payload = req || { reason: 'Quarantined via Aegis Threat Graph Intelligence', banIps: true, revokeTokens: true };
+    return this.http.post<void>(
+      `${this.baseUrl}/api/v1/security/graph/syndicates/${encodeURIComponent(clusterId)}/quarantine`,
+      payload
+    ).pipe(catchError(this.handleError));
   }
 
   private handleError(error: HttpErrorResponse): Observable<never> {

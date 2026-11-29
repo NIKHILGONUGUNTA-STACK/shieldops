@@ -64,6 +64,15 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: 'file-search',
         availability: 'implemented',
         description: 'Aggregated forensic evidence records, rule attributions, and contributing event correlation'
+      },
+      {
+        id: 'threat-graph',
+        label: 'Threat Graph',
+        path: '/threat-graph',
+        icon: 'git-branch',
+        availability: 'implemented',
+        badge: 'GRAPH',
+        description: 'Multi-modal entity-relationship knowledge graph, Louvain syndicate fraud ring detection, and blast radius calculation'
       }
     ]
   },

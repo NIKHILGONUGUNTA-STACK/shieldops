@@ -38,6 +38,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/evidence/evidence.component').then(m => m.EvidenceComponent),
     canActivate: [authGuard]
   },
+  {
+    path: 'threat-graph',
+    loadComponent: () => import('./features/threat-graph/threat-graph.component').then(m => m.ThreatGraphComponent),
+    canActivate: [authGuard]
+  },
   // API SECURITY
   {
     path: 'api-inventory',

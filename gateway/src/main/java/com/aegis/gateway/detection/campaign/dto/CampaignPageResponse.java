@@ -1,5 +1,6 @@
 package com.aegis.gateway.detection.campaign.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /**
@@ -15,6 +16,11 @@ public record CampaignPageResponse(
         boolean last
 
 ) {
+    @JsonProperty("content")
+    public List<CampaignResponse> content() {
+        return campaigns;
+    }
+
     public static CampaignPageResponse of(
             List<CampaignResponse> campaigns,
             int page,
