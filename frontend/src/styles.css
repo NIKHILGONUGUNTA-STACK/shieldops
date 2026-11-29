@@ -29,11 +29,11 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  /* Elevation & Radius (shadcn default 0.5rem / 8px) */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  /* Elevation & Radius (Matching modern rounded-2xl / 16px cards) */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
   /* Default Dark Mode Surface & Palette Tokens */
@@ -152,37 +152,37 @@
 }
 
 /* ==========================================================================
-   NATURAL STANDARD LIGHT MODE TOKENS (Soft Slate/Zinc Canvas #F8FAFC + Pure White Cards #FFFFFF)
+   NATURAL WARM DESIGN SYSTEM TOKENS (Warm Canvas #F5F2EB + Pure White Cards #FFFFFF)
    ========================================================================== */
 :root[data-theme='light'],
 .light {
-  /* Surfaces & Canvas: Natural Soft Neutral (Prevents harsh glare) */
-  --bg-canvas: #F8FAFC;
+  /* Surfaces & Canvas: Natural Soft Warm Neutral */
+  --bg-canvas: #F5F2EB;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #F8FAFC;
-  --bg-hover: #F1F5F9;
-  --bg-header: #FFFFFF;
+  --bg-card-hover: #FAF8F4;
+  --bg-hover: #EFECE4;
+  --bg-header: #F5F2EB;
   --bg-sidebar: #FFFFFF;
-  --bg-nav-active: #F1F5F9;
+  --bg-nav-active: #18181B;
   --bg-input: #FFFFFF;
-  --bg-muted: #F1F5F9;
-  --bg-subtle: #F8FAFC;
+  --bg-muted: #EDE9E0;
+  --bg-subtle: #FAF8F4;
 
   /* Borders & Dividers: Clean Natural Hairline */
-  --border-subtle: #F1F5F9;
-  --border-default: #E2E8F0;
-  --border-card: #E2E8F0;
-  --border-input: #E2E8F0;
+  --border-subtle: #EDE9E0;
+  --border-default: #E5E1D6;
+  --border-card: #E5E1D6;
+  --border-input: #DCD7CB;
   --border-focus: #0F172A;
 
   /* Chart & Tooltip */
-  --chart-grid: #F1F5F9;
-  --tooltip-bg: #0F172A;
-  --tooltip-border: #1E293B;
+  --chart-grid: #EDE9E0;
+  --tooltip-bg: #18181B;
+  --tooltip-border: #27272A;
   --tooltip-text: #F8FAFC;
 
-  /* Typography: Deep Slate/Zinc (Natural high-contrast, zero eye strain) */
+  /* Typography: Deep Slate/Zinc */
   --text-primary: #0F172A;
   --text-secondary: #475569;
   --text-muted: #64748B;
