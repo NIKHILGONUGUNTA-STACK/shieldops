@@ -198,8 +198,8 @@ import { ThemeService } from '../../../core/theme/theme.service';
                 (click)="themeService.setTheme('light')"
                 class="theme-pill-btn light-btn"
                 [class.active]="themeService.isLight()"
-                title="Switch to Pure White Light Mode"
-                aria-label="Pure White Light Mode"
+                title="Switch to Light Mode"
+                aria-label="Light Mode"
               >
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="12" cy="12" r="5"></circle>

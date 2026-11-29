@@ -152,41 +152,41 @@
 }
 
 /* ==========================================================================
-   PURE WHITE LIGHT MODE TOKENS (User Specified: Pure White BG #FFFFFF)
+   NATURAL STANDARD LIGHT MODE TOKENS (Soft Slate/Zinc Canvas #F8FAFC + Pure White Cards #FFFFFF)
    ========================================================================== */
 :root[data-theme='light'],
 .light {
-  /* Surfaces & Canvas: Pure Crisp White */
-  --bg-canvas: #FFFFFF;
+  /* Surfaces & Canvas: Natural Soft Neutral (Prevents harsh glare) */
+  --bg-canvas: #F8FAFC;
   --bg-surface: #FFFFFF;
   --bg-card: #FFFFFF;
   --bg-card-hover: #F8FAFC;
-  --bg-hover: #F4F4F5;
+  --bg-hover: #F1F5F9;
   --bg-header: #FFFFFF;
   --bg-sidebar: #FFFFFF;
   --bg-nav-active: #F1F5F9;
   --bg-input: #FFFFFF;
-  --bg-muted: #F4F4F5;
+  --bg-muted: #F1F5F9;
   --bg-subtle: #F8FAFC;
 
-  /* Borders & Dividers: Clean Hairline Neutral */
+  /* Borders & Dividers: Clean Natural Hairline */
   --border-subtle: #F1F5F9;
-  --border-default: #E4E4E7;
-  --border-card: #E4E4E7;
-  --border-input: #E4E4E7;
-  --border-focus: #18181B;
+  --border-default: #E2E8F0;
+  --border-card: #E2E8F0;
+  --border-input: #E2E8F0;
+  --border-focus: #0F172A;
 
   /* Chart & Tooltip */
   --chart-grid: #F1F5F9;
-  --tooltip-bg: #18181B;
-  --tooltip-border: #27272A;
-  --tooltip-text: #FAFAFA;
+  --tooltip-bg: #0F172A;
+  --tooltip-border: #1E293B;
+  --tooltip-text: #F8FAFC;
 
-  /* Typography: Razor Sharp High-Contrast Charcoal */
-  --text-primary: #09090B;
-  --text-secondary: #52525B;
-  --text-muted: #71717A;
-  --text-disabled: #A1A1AA;
+  /* Typography: Deep Slate/Zinc (Natural high-contrast, zero eye strain) */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-disabled: #94A3B8;
   --text-inverse: #FFFFFF;
 
   /* Accent Colors */

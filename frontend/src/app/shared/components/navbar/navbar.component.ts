@@ -59,12 +59,12 @@ import { ThemeService } from '../../../core/theme/theme.service';
 
       <!-- Action Controls & User Profile -->
       <div class="nav-right">
-        <!-- 1-Click Theme Toggle Button (Pure White Light / Sleek Dark) -->
+        <!-- 1-Click Theme Toggle Button -->
         <button
           (click)="theme.toggleTheme()"
           class="nav-icon-btn theme-toggle-btn"
           [attr.aria-label]="theme.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
-          [title]="theme.isDark() ? 'Switch to Pure White Light Mode' : 'Switch to Sleek Dark Mode'"
+          [title]="theme.isDark() ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
         >
           <!-- Sun Icon (shown in dark mode) -->
           <svg *ngIf="theme.isDark()" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
