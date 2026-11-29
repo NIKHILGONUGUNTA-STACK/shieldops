@@ -113,4 +113,25 @@ describe('OverviewComponent', () => {
     expect(fintechCard?.textContent).toContain('₹16.15L');
     expect(fintechCard?.textContent).toContain('REF');
   });
+
+  it('should render security operations shortcut navigation pills and recent incidents table', () => {
+    apiSpy.getOverview.and.returnValue(of(mockOverviewData));
+    fixture = TestBed.createComponent(OverviewComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('.quick-nav-bar')).toBeTruthy();
+    expect(compiled.textContent).toContain('SECURITY OPERATIONS SHORTCUTS');
+
+    const incidentsPanel = compiled.querySelector('.recent-incidents-panel');
+    expect(incidentsPanel).toBeTruthy();
+    expect(incidentsPanel?.textContent).toContain('Active Security Incidents (1)');
+    expect(incidentsPanel?.textContent).toContain('fp-001');
+  });
+
+  it('should correctly calculate anomaly ratio percentage and numbers', () => {
+    expect(component.calculateAnomalyRatio(mockOverviewData)).toBe('5.8');
+    expect(component.calculateAnomalyRatioNumber(mockOverviewData)).toBe(6);
+  });
 });

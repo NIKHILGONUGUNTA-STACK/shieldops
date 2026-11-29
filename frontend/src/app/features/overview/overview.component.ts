@@ -21,49 +21,66 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
   ],
   template: `
     <div class="soc-page">
-      <!-- Top Title, Window Selector & Dual Stat Rings matching Wallarm Structure -->
-      <div class="page-top-bar">
+      <!-- Glassmorphic Header & Situational Bar -->
+      <div class="page-top-bar glass-panel">
         <div class="title-with-controls">
           <div class="breadcrumb-tag">
-            <span class="live-dot"></span>
-            SITUATIONAL AWARENESS
+            <span class="live-dot pulse"></span>
+            <span>SITUATIONAL AWARENESS &bull; LIVE TELEMETRY</span>
           </div>
-          <h1 class="main-title">API Abuse Prevention & Telemetry</h1>
+          <h1 class="main-title">API Abuse Prevention & Security Telemetry</h1>
+          <p class="subtitle text-muted">
+            Real-time multi-vector threat detection, BOLA surveillance, and autonomous SOAR containment.
+          </p>
 
-          <!-- Time Window Selector & Refresh Controls -->
+          <!-- Time Window Selector & Quick Actions -->
           <div class="window-controls-bar">
             <label for="windowHoursSelect" class="window-label">TIME WINDOW:</label>
-            <select
-              id="windowHoursSelect"
-              [value]="selectedWindow()"
-              (change)="onWindowChange($event)"
-              class="form-select window-select"
-              [disabled]="loading()"
-            >
-              <option [value]="6">Last 6 Hours</option>
-              <option [value]="12">Last 12 Hours</option>
-              <option [value]="24">Last 24 Hours</option>
-              <option [value]="48">Last 48 Hours</option>
-              <option [value]="72">Last 72 Hours</option>
-              <option [value]="168">Last 7 Days (168h)</option>
-            </select>
+            <div class="select-wrapper">
+              <select
+                id="windowHoursSelect"
+                [value]="selectedWindow()"
+                (change)="onWindowChange($event)"
+                class="form-select window-select"
+                [disabled]="loading()"
+              >
+                <option [value]="6">Last 6 Hours</option>
+                <option [value]="12">Last 12 Hours</option>
+                <option [value]="24">Last 24 Hours</option>
+                <option [value]="48">Last 48 Hours</option>
+                <option [value]="72">Last 72 Hours</option>
+                <option [value]="168">Last 7 Days (168h)</option>
+              </select>
+            </div>
 
-            <button (click)="refresh()" class="btn btn-secondary btn-sm refresh-btn" [disabled]="loading()">
+            <button (click)="refresh()" class="btn btn-outline btn-sm refresh-btn" [disabled]="loading()" title="Refresh telemetry from backend">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.spin]="loading()">
                 <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
               </svg>
               Refresh
             </button>
+
+            <a routerLink="/threat-graph" class="btn btn-ghost btn-sm graph-btn" title="Open Threat Graph Explorer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="18" cy="5" r="3"></circle>
+                <circle cx="6" cy="12" r="3"></circle>
+                <circle cx="18" cy="19" r="3"></circle>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+              </svg>
+              Graph Explorer
+            </a>
           </div>
         </div>
 
-        <!-- Right Side Dual Stat Rings (Populated from Real Backend Overview) -->
+        <!-- Top Right Glass Threat Gauges -->
         <div class="top-stat-rings" *ngIf="overview() as data">
-          <div class="stat-ring-card">
+          <div class="stat-ring-card glass-card">
             <div class="ring-icon-wrap red-ring">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF4D5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <circle cx="12" cy="12" r="3"></circle>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                <line x1="12" y1="9" x2="12" y2="13"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
               </svg>
             </div>
             <div class="ring-text">
@@ -72,11 +89,11 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
             </div>
           </div>
 
-          <div class="stat-ring-card">
+          <div class="stat-ring-card glass-card">
             <div class="ring-icon-wrap amber-ring">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
               </svg>
             </div>
             <div class="ring-text">
@@ -91,13 +108,13 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       <app-loading-spinner *ngIf="loading()" message="Aggregating live PostgreSQL SOC telemetry..."></app-loading-spinner>
 
       <!-- Error State -->
-      <div *ngIf="error()" class="error-panel soc-card">
+      <div *ngIf="error()" class="error-panel glass-card">
         <div class="error-header">
           <span class="error-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF4D5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-              <line x1="12" y1="9" x2="12" y2="13"/>
-              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
             </svg>
           </span>
           <span class="error-title font-semibold">Failed to load Security Overview</span>
@@ -108,53 +125,148 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 
       <!-- Main Dashboard Grid when loaded -->
       <div *ngIf="!loading() && overview() as data" class="dashboard-grid">
-        <!-- KPI Strip: Dense Telemetry Posture -->
+        <!-- KPI Strip: shadcn Stat Cards with Glass Aesthetics -->
         <div class="kpi-strip">
-          <div class="kpi-card soc-card">
-            <div class="kpi-label">EVALUATED API EVENTS</div>
-            <div class="kpi-value mono">{{ data.totalEvents24h | number }}</div>
-            <div class="kpi-subtext text-muted">Ingested & evaluated in window</div>
+          <!-- Card 1: Evaluated API Events -->
+          <div class="kpi-card glass-card">
+            <div class="kpi-top">
+              <span class="kpi-label">EVALUATED API EVENTS</span>
+              <span class="kpi-icon-pill blue">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono font-bold">{{ data.totalEvents24h | number }}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-trend text-blue">&uarr; Ingested in window</span>
+              <span class="kpi-subtext text-muted">Baseline HTTP logs</span>
+            </div>
+            <div class="kpi-progress-bar"><div class="progress-fill blue" style="width: 85%"></div></div>
           </div>
 
-          <div class="kpi-card soc-card alert-orange">
-            <div class="kpi-label">ANOMALY EVENTS FLAGGED</div>
-            <div class="kpi-value mono text-orange">{{ data.totalAnomalies24h | number }}</div>
-            <div class="kpi-subtext text-muted">Exceeding deterministic threshold</div>
+          <!-- Card 2: Anomaly Events Flagged -->
+          <div class="kpi-card glass-card alert-orange">
+            <div class="kpi-top">
+              <span class="kpi-label">ANOMALY EVENTS FLAGGED</span>
+              <span class="kpi-icon-pill orange">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono font-bold text-orange">{{ data.totalAnomalies24h | number }}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-trend text-orange">&uarr; Exceeding threshold</span>
+              <span class="kpi-subtext text-muted">Multi-vector telemetry</span>
+            </div>
+            <div class="kpi-progress-bar"><div class="progress-fill orange" [style.width.%]="calculateAnomalyRatioNumber(data)"></div></div>
           </div>
 
-          <div class="kpi-card soc-card" [class.critical]="data.activeIncidentsCount > 0">
-            <div class="kpi-label">OPEN INCIDENTS QUEUE</div>
-            <div class="kpi-value mono" [class.text-red]="data.activeIncidentsCount > 0">{{ data.activeIncidentsCount | number }}</div>
-            <div class="kpi-subtext text-muted">Requiring analyst investigation</div>
+          <!-- Card 3: Open Incidents Queue -->
+          <div class="kpi-card glass-card" [class.critical]="data.activeIncidentsCount > 0">
+            <div class="kpi-top">
+              <span class="kpi-label">OPEN INCIDENTS QUEUE</span>
+              <span class="kpi-icon-pill red">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/>
+                  <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono font-bold" [class.text-red]="data.activeIncidentsCount > 0">{{ data.activeIncidentsCount | number }}</div>
+            <div class="kpi-bottom">
+              <span class="kpi-trend" [class.text-red]="data.activeIncidentsCount > 0">Requiring analyst action</span>
+              <span class="kpi-subtext text-muted">SOAR triaged</span>
+            </div>
+            <div class="kpi-progress-bar"><div class="progress-fill red" [style.width.%]="data.activeIncidentsCount > 0 ? 65 : 0"></div></div>
           </div>
 
-          <div class="kpi-card soc-card">
-            <div class="kpi-label">ANOMALY RATIO</div>
-            <div class="kpi-value mono text-amber">{{ calculateAnomalyRatio(data) }}%</div>
-            <div class="kpi-subtext text-muted">Telemetry anomaly density</div>
+          <!-- Card 4: Anomaly Ratio -->
+          <div class="kpi-card glass-card">
+            <div class="kpi-top">
+              <span class="kpi-label">ANOMALY RATIO</span>
+              <span class="kpi-icon-pill amber">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono font-bold text-amber">{{ calculateAnomalyRatio(data) }}%</div>
+            <div class="kpi-bottom">
+              <span class="kpi-trend text-amber">Density index</span>
+              <span class="kpi-subtext text-muted">Noise vs attack signal</span>
+            </div>
+            <div class="kpi-progress-bar"><div class="progress-fill amber" [style.width.%]="calculateAnomalyRatioNumber(data)"></div></div>
           </div>
 
-          <a routerLink="/financial-portfolio" class="kpi-card soc-card fintech-card" title="View FinTech Account & Transaction Portfolio with INR presentation">
-            <div class="kpi-label">FINTECH ASSETS (INR)</div>
-            <div class="kpi-value mono text-teal">₹16.15L <span class="ref-badge-xs">REF</span></div>
-            <div class="kpi-subtext text-muted">₹16,15,311.29 across 2 accounts</div>
+          <!-- Card 5: FinTech Assets (INR) -->
+          <a routerLink="/financial-portfolio" class="kpi-card glass-card fintech-card" title="View FinTech Account & Transaction Portfolio with INR presentation">
+            <div class="kpi-top">
+              <span class="kpi-label">FINTECH ASSETS (INR)</span>
+              <span class="kpi-icon-pill emerald">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </span>
+            </div>
+            <div class="kpi-value mono font-bold text-teal">₹16.15L <span class="ref-badge-xs">REF</span></div>
+            <div class="kpi-bottom">
+              <span class="kpi-trend text-emerald">₹16,15,311.29 across 2 accounts</span>
+              <span class="kpi-subtext text-muted">Protected ledgers</span>
+            </div>
+            <div class="kpi-progress-bar"><div class="progress-fill emerald" style="width: 100%"></div></div>
           </a>
         </div>
 
-        <!-- Top Row: Bot & Attack Activity Spline Chart (Left) + Top Attackers (Right) -->
+        <!-- Quick SOAR & Investigation Action Bar -->
+        <div class="quick-nav-bar glass-panel">
+          <span class="quick-nav-title text-muted text-xs uppercase font-semibold">SECURITY OPERATIONS SHORTCUTS:</span>
+          <div class="quick-nav-pills">
+            <a routerLink="/incidents" class="quick-nav-item">
+              <span class="pill-dot red"></span> Incidents Queue ({{ data.activeIncidentsCount }})
+            </a>
+            <a routerLink="/attacks" class="quick-nav-item">
+              <span class="pill-dot orange"></span> Attack Vectors
+            </a>
+            <a routerLink="/campaigns" class="quick-nav-item">
+              <span class="pill-dot purple"></span> Kill Chain Campaigns
+            </a>
+            <a routerLink="/evidence" class="quick-nav-item">
+              <span class="pill-dot blue"></span> Evidence Explorer
+            </a>
+            <a routerLink="/threat-graph" class="quick-nav-item">
+              <span class="pill-dot cyan"></span> Threat Graph Rings
+            </a>
+            <a routerLink="/soar" class="quick-nav-item">
+              <span class="pill-dot emerald"></span> SOAR Playbooks
+            </a>
+          </div>
+        </div>
+
+        <!-- Row 1: Bot & Attack Activity Spline Chart (Left) + Top Attackers (Right) -->
         <div class="grid-row top-row">
-          <!-- Card 1: Bot & Attack Activity -->
-          <div class="soc-card chart-panel">
+          <!-- Card 1: Bot & Attack Activity Chart -->
+          <div class="glass-card chart-panel">
             <div class="panel-header">
-              <span class="panel-title">Bot & Attack Activity</span>
-              <div class="time-range-toggles">
-                <button class="toggle-pill-btn" [class.active]="timeRange() === 'day'" (click)="timeRange.set('day')">Day</button>
-                <button class="toggle-pill-btn" [class.active]="timeRange() === 'monthly'" (click)="timeRange.set('monthly')">Monthly</button>
-                <button class="toggle-pill-btn" [class.active]="timeRange() === 'yearly'" (click)="timeRange.set('yearly')">Yearly</button>
+              <div class="header-title-col">
+                <span class="panel-title">Bot & Attack Activity Flow</span>
+                <span class="panel-subtitle text-muted text-xs">Real-time telemetry event rate with baseline security curve</span>
+              </div>
+              <div class="time-range-toggles pill-group">
+                <button class="pill-btn" [class.active]="timeRange() === 'day'" (click)="timeRange.set('day')">Day</button>
+                <button class="pill-btn" [class.active]="timeRange() === 'monthly'" (click)="timeRange.set('monthly')">Monthly</button>
+                <button class="pill-btn" [class.active]="timeRange() === 'yearly'" (click)="timeRange.set('yearly')">Yearly</button>
               </div>
             </div>
 
-            <!-- Dynamic Category Legend from Real Backend Telemetry -->
+            <!-- Dynamic Category Legend -->
             <div class="chart-legend">
               <div *ngFor="let cat of getCategoryBreakdown(data)" class="legend-item">
                 <span class="legend-dot" [style.background]="cat.color"></span>
@@ -181,28 +293,28 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
                 </defs>
 
                 <!-- Gridlines -->
-                <line x1="0" y1="40" x2="600" y2="40" stroke="#242126" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="0" y1="80" x2="600" y2="80" stroke="#242126" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="0" y1="120" x2="600" y2="120" stroke="#242126" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="0" y1="40" x2="600" y2="40" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="0" y1="80" x2="600" y2="80" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="0" y1="120" x2="600" y2="120" stroke="var(--border-subtle)" stroke-width="1" stroke-dasharray="3,3"/>
 
                 <!-- Warm Area Glow Fill -->
                 <path d="M 0,110 C 100,60 200,90 300,50 C 400,20 500,80 600,60 L 600,160 L 0,160 Z" fill="url(#warmOrangeGlow)"/>
 
                 <!-- Blue Curve (Primary Baseline) -->
-                <path d="M 0,130 C 100,100 200,120 300,90 C 400,60 500,110 600,100" fill="none" stroke="#4A6CFF" stroke-width="1.8"/>
+                <path d="M 0,130 C 100,100 200,120 300,90 C 400,60 500,110 600,100" fill="none" stroke="#4A6CFF" stroke-width="2"/>
 
                 <!-- Green Curve (Security Threshold) -->
-                <path d="M 0,120 C 100,80 200,105 300,75 C 400,45 500,95 600,80" fill="none" stroke="#2ECC71" stroke-width="1.8"/>
+                <path d="M 0,120 C 100,80 200,105 300,75 C 400,45 500,95 600,80" fill="none" stroke="#16A34A" stroke-width="2"/>
 
                 <!-- Orange Peak Curve (Active Anomaly Spikes) -->
-                <path d="M 0,110 C 100,60 200,90 300,50 C 400,20 500,80 600,60" fill="none" stroke="#FF7A1A" stroke-width="2.2"/>
+                <path d="M 0,110 C 100,60 200,90 300,50 C 400,20 500,80 600,60" fill="none" stroke="#EA580C" stroke-width="2.5"/>
 
-                <!-- Active Hover Indicator Point at X=300 (Peak Threat Window) -->
-                <circle cx="300" cy="50" r="4.5" fill="#4A6CFF" stroke="#FFFFFF" stroke-width="1.5"/>
-                <line x1="300" y1="50" x2="300" y2="160" stroke="#FF7A1A" stroke-width="1" stroke-dasharray="2,2"/>
+                <!-- Active Indicator Point at Peak Threat Window -->
+                <circle cx="300" cy="50" r="5" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+                <line x1="300" y1="50" x2="300" y2="160" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="2,2"/>
               </svg>
 
-              <!-- Real Hourly Telemetry Buckets Micro-histogram -->
+              <!-- Hourly Telemetry Buckets Micro-histogram -->
               <div class="histogram-baseline" *ngIf="data.eventVolumeTrend.length > 0">
                 <div *ngFor="let bucket of data.eventVolumeTrend" class="histo-bar-col" [title]="bucket.bucketTime + ': ' + bucket.eventCount + ' events'">
                   <div class="histo-bar" [style.height.px]="getHistoHeight(bucket.eventCount)"></div>
@@ -216,16 +328,19 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
             </div>
           </div>
 
-          <!-- Card 2: Top Attackers (Populated from Real Backend Incidents) -->
-          <div class="soc-card attackers-panel">
+          <!-- Card 2: Top Attackers & Entities -->
+          <div class="glass-card attackers-panel">
             <div class="panel-header">
-              <span class="panel-title">Top Attackers</span>
-              <a routerLink="/attacks" class="view-link text-xs">View Telemetry →</a>
+              <div class="header-title-col">
+                <span class="panel-title">Top Attackers & Adversaries</span>
+                <span class="panel-subtitle text-muted text-xs">High-frequency threat origins</span>
+              </div>
+              <a routerLink="/attacks" class="btn btn-ghost btn-sm text-xs">View All &rarr;</a>
             </div>
 
             <!-- Table Header -->
             <div class="table-sub-header">
-              <span class="sub-col col-ip">IPs / Entities</span>
+              <span class="sub-col col-ip">Entity / Origin IP</span>
               <span class="sub-col col-hits">Hits</span>
             </div>
 
@@ -234,8 +349,10 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
               <div *ngFor="let inc of data.recentIncidents.slice(0, 6)" class="attacker-row">
                 <div class="attacker-ip-col">
                   <span class="entity-flag">🛡️</span>
-                  <span class="attacker-ip mono">{{ inc.targetEntityValue }}</span>
-                  <span class="cloud-pill mono">{{ inc.threatCategory }}</span>
+                  <div class="ip-meta-wrap">
+                    <span class="attacker-ip mono">{{ inc.targetEntityValue }}</span>
+                    <span class="cloud-pill mono">{{ inc.threatCategory }}</span>
+                  </div>
                 </div>
                 <div class="attacker-hits mono font-semibold">{{ inc.eventCount || 1 }}</div>
               </div>
@@ -252,23 +369,29 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
           </div>
         </div>
 
-        <!-- Bottom Row: Top Targets (Left) + Behavioral Patterns (Right) -->
+        <!-- Row 2: Top Targets (Left) + Behavioral Patterns (Right) -->
         <div class="grid-row bottom-row">
           <!-- Card 3: Top Targets -->
-          <div class="soc-card targets-panel">
+          <div class="glass-card targets-panel">
             <div class="panel-header">
-              <span class="panel-title">Top Targets</span>
-              <div class="target-type-toggles">
-                <button class="toggle-pill-btn" [class.active]="targetType() === 'hosts'" (click)="targetType.set('hosts')">Hosts</button>
-                <button class="toggle-pill-btn" [class.active]="targetType() === 'paths'" (click)="targetType.set('paths')">Paths</button>
+              <div class="header-title-col">
+                <span class="panel-title">Targeted API Assets</span>
+                <span class="panel-subtitle text-muted text-xs">Observed routes with anomalous telemetry</span>
+              </div>
+              <div class="target-type-toggles pill-group">
+                <button class="pill-btn" [class.active]="targetType() === 'hosts'" (click)="targetType.set('hosts')">Hosts</button>
+                <button class="pill-btn" [class.active]="targetType() === 'paths'" (click)="targetType.set('paths')">Paths</button>
               </div>
             </div>
 
             <!-- Real Distinct Targets from Backend -->
             <div class="targets-list" *ngIf="getDistinctTargets(data).length > 0">
               <div *ngFor="let target of getDistinctTargets(data)" class="target-row">
-                <span class="target-name mono">{{ target.name }}</span>
-                <span class="target-hits mono">{{ target.hits }} hits</span>
+                <div class="target-name-wrap">
+                  <span class="route-icon">&loz;</span>
+                  <span class="target-name mono">{{ target.name }}</span>
+                </div>
+                <span class="target-hits mono font-semibold">{{ target.hits }} hits</span>
               </div>
             </div>
 
@@ -282,22 +405,26 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
             </div>
           </div>
 
-          <!-- Card 4: Behavioral Patterns (Populated from Real Rules & Categories) -->
-          <div class="soc-card patterns-panel">
+          <!-- Card 4: Behavioral Patterns -->
+          <div class="glass-card patterns-panel">
             <div class="panel-header">
-              <span class="panel-title">Behavioral Patterns</span>
-              <a routerLink="/rules" class="view-link text-xs">View Rules →</a>
+              <div class="header-title-col">
+                <span class="panel-title">Behavioral Detection Patterns</span>
+                <span class="panel-subtitle text-muted text-xs">Deterministic rules and ML sequence triggers</span>
+              </div>
+              <a routerLink="/detection-rules" class="btn btn-ghost btn-sm text-xs">View Rules &rarr;</a>
             </div>
 
             <div class="patterns-chart-wrap">
               <!-- Real Behavioral Bars -->
               <div class="patterns-bars-list" *ngIf="getBehavioralMetrics(data).length > 0">
                 <div *ngFor="let metric of getBehavioralMetrics(data)" class="pattern-bar-item">
-                  <span class="pattern-label">{{ metric.label }}</span>
+                  <div class="pattern-header">
+                    <span class="pattern-label">{{ metric.label }}</span>
+                    <span class="pattern-val mono font-semibold">{{ metric.value }} hits</span>
+                  </div>
                   <div class="pattern-bar-track">
-                    <div class="pattern-bar-fill" [style.width.%]="metric.percentage">
-                      <span class="pattern-val mono">{{ metric.value }}</span>
-                    </div>
+                    <div class="pattern-bar-fill" [style.width.%]="metric.percentage"></div>
                   </div>
                 </div>
               </div>
@@ -311,7 +438,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
                 <div class="empty-compact text-muted text-xs">Zero behavioral pattern triggers recorded</div>
               </div>
 
-              <!-- 0 - 1000 X-Axis Scale matching Wallarm Grid -->
+              <!-- 0 - 1000 X-Axis Scale -->
               <div class="patterns-x-axis">
                 <span class="x-tick-label">0</span>
                 <span class="x-tick-label">200</span>
@@ -323,6 +450,56 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
             </div>
           </div>
         </div>
+
+        <!-- Row 3: Recent Incidents Interactive Queue -->
+        <div class="glass-card recent-incidents-panel" *ngIf="data.recentIncidents.length > 0">
+          <div class="panel-header">
+            <div class="header-title-col">
+              <span class="panel-title">Active Security Incidents ({{ data.recentIncidents.length }})</span>
+              <span class="panel-subtitle text-muted text-xs">Triaged anomalies requiring active analyst review</span>
+            </div>
+            <a routerLink="/incidents" class="btn btn-primary btn-sm">Open Full Incidents Queue &rarr;</a>
+          </div>
+
+          <div class="soc-table-container">
+            <table class="soc-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Incident Fingerprint</th>
+                  <th>Threat Category</th>
+                  <th>Target Entity</th>
+                  <th>Events</th>
+                  <th>First Detected</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let inc of data.recentIncidents">
+                  <td>
+                    <app-severity-badge [severity]="inc.severity"></app-severity-badge>
+                  </td>
+                  <td>
+                    <app-status-badge [status]="inc.status"></app-status-badge>
+                  </td>
+                  <td class="mono font-semibold">{{ inc.incidentFingerprint }}</td>
+                  <td>
+                    <span class="threat-category-badge">{{ inc.threatCategory }}</span>
+                  </td>
+                  <td class="mono text-xs">{{ inc.targetEntityValue }}</td>
+                  <td class="mono font-semibold">{{ inc.eventCount }}</td>
+                  <td class="mono text-muted text-xs">{{ inc.firstDetectedAt | date:'medium' }}</td>
+                  <td>
+                    <a [routerLink]="['/incidents', inc.id]" class="btn btn-outline btn-sm action-btn">
+                      Investigate
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   `,
@@ -331,11 +508,44 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       padding: 24px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
       max-width: 1600px;
       margin: 0 auto;
       width: 100%;
       background: var(--bg-canvas);
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glassmorphism Surface Tokens */
+    .glass-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease;
+    }
+
+    .glass-card:hover {
+      border-color: var(--border-input);
+      box-shadow: var(--shadow-md);
     }
 
     /* Page Top Bar */
@@ -343,16 +553,16 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 20px;
+      gap: 24px;
       flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
     }
 
     .title-with-controls {
       display: flex;
       flex-direction: column;
       gap: 6px;
+      flex: 1;
+      min-width: 320px;
     }
 
     .breadcrumb-tag {
@@ -360,7 +570,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       align-items: center;
       gap: 6px;
       font-size: 10px;
-      font-weight: 400;
+      font-weight: 600;
       letter-spacing: 0.08em;
       color: var(--accent-orange);
       font-family: var(--font-mono);
@@ -372,21 +582,38 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       height: 6px;
       border-radius: 50%;
       background: var(--accent-orange);
-      box-shadow: 0 0 6px var(--accent-orange);
+      box-shadow: 0 0 8px var(--accent-orange);
+    }
+
+    .pulse {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.9); }
     }
 
     .main-title {
-      font-size: 22px;
-      font-weight: 400;
+      font-size: 24px;
+      font-weight: 700;
       color: var(--text-primary);
       letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      max-width: 650px;
+      line-height: 1.45;
     }
 
     .window-controls-bar {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin-top: 4px;
+      margin-top: 10px;
+      flex-wrap: wrap;
     }
 
     .window-label {
@@ -397,22 +624,30 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       font-family: var(--font-mono);
     }
 
-    .window-select {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 4px 8px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-input);
-      color: var(--text-primary);
-      border-radius: 4px;
+    .select-wrapper {
+      position: relative;
     }
 
-    .refresh-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      font-size: 11px;
+    .window-select {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 28px 5px 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px;
+    }
+
+    .refresh-btn, .graph-btn {
+      font-size: 12px;
+      height: 30px;
     }
 
     .spin {
@@ -423,155 +658,217 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       100% { transform: rotate(360deg); }
     }
 
-    /* Top Dual Stat Rings matching Wallarm */
+    /* Top Dual Stat Rings */
     .top-stat-rings {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
     .stat-ring-card {
       display: flex;
       align-items: center;
       gap: 12px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      border-radius: 8px;
-      padding: 8px 14px;
+      padding: 12px 18px;
+      min-width: 200px;
     }
 
     .ring-icon-wrap {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
-    .ring-icon-wrap.red-ring {
-      background: rgba(255, 77, 90, 0.12);
-      border: 1px solid rgba(255, 77, 90, 0.35);
+    .red-ring {
+      background: var(--sev-critical-bg);
+      color: var(--sev-critical);
+      border: 1px solid var(--sev-critical-border);
     }
 
-    .ring-icon-wrap.amber-ring {
-      background: rgba(255, 122, 26, 0.12);
-      border: 1px solid rgba(255, 122, 26, 0.35);
-    }
-
-    .ring-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.25;
+    .amber-ring {
+      background: var(--sev-high-bg);
+      color: var(--sev-high);
+      border: 1px solid var(--sev-high-border);
     }
 
     .ring-val {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
       color: var(--text-primary);
+      line-height: 1.25;
     }
 
     .ring-sub {
-      font-size: 10px;
-      color: var(--text-muted);
+      font-size: 11px;
     }
 
     /* KPI Strip */
     .kpi-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-    }
-
-    .kpi-card {
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      border-radius: 8px;
-      position: relative;
-    }
-
-    .kpi-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: var(--border-subtle);
-    }
-
-    .kpi-card.alert-orange::before {
-      background: var(--accent-orange);
-    }
-
-    .kpi-card.critical::before {
-      background: var(--sev-critical);
-    }
-
-    .kpi-card.fintech-card {
-      text-decoration: none;
-      transition: all 0.15s ease-in-out;
-      cursor: pointer;
-    }
-
-    .kpi-card.fintech-card:hover {
-      border-color: #4A6CFF;
-      background: rgba(74, 108, 255, 0.05);
-    }
-
-    .kpi-card.fintech-card::before {
-      background: #00d1b2;
-    }
-
-    .ref-badge-xs {
-      font-size: 8px;
-      font-weight: 700;
-      background: #4A6CFF;
-      color: #ffffff;
-      padding: 1px 4px;
-      border-radius: 3px;
-      vertical-align: middle;
-      letter-spacing: 0.5px;
-    }
-
-    .kpi-label {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      text-transform: uppercase;
-    }
-
-    .kpi-value {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.1;
-    }
-
-    .kpi-subtext {
-      font-size: 10px;
-    }
-
-    .text-orange { color: var(--accent-orange); }
-    .text-amber { color: var(--accent-amber); }
-    .text-red { color: var(--sev-critical); }
-
-    /* Dashboard Grid Rows */
-    .dashboard-grid {
-      display: flex;
-      flex-direction: column;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 16px;
     }
 
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+
+    .kpi-icon-pill {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-icon-pill.blue { background: var(--sev-low-bg); color: var(--sev-low); border: 1px solid var(--sev-low-border); }
+    .kpi-icon-pill.orange { background: var(--sev-high-bg); color: var(--sev-high); border: 1px solid var(--sev-high-border); }
+    .kpi-icon-pill.red { background: var(--sev-critical-bg); color: var(--sev-critical); border: 1px solid var(--sev-critical-border); }
+    .kpi-icon-pill.amber { background: var(--sev-medium-bg); color: var(--sev-medium); border: 1px solid var(--sev-medium-border); }
+    .kpi-icon-pill.emerald { background: var(--accent-green-subtle); color: var(--accent-green); border: 1px solid var(--accent-green-border); }
+
+    .kpi-value {
+      font-size: 26px;
+      color: var(--text-primary);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+    }
+
+    .kpi-trend {
+      font-weight: 600;
+    }
+
+    .kpi-subtext {
+      font-size: 11px;
+    }
+
+    .kpi-progress-bar {
+      height: 3px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.4s ease-in-out;
+    }
+    .progress-fill.blue { background: var(--sev-low); }
+    .progress-fill.orange { background: var(--sev-high); }
+    .progress-fill.red { background: var(--sev-critical); }
+    .progress-fill.amber { background: var(--sev-medium); }
+    .progress-fill.emerald { background: var(--accent-green); }
+
+    .text-orange { color: var(--sev-high); }
+    .text-red { color: var(--sev-critical); }
+    .text-amber { color: var(--sev-medium); }
+    .text-blue { color: var(--sev-low); }
+    .text-emerald { color: var(--accent-green); }
+
+    .ref-badge-xs {
+      font-size: 9px;
+      font-weight: 700;
+      background: var(--sev-low-bg);
+      color: var(--sev-low);
+      border: 1px solid var(--sev-low-border);
+      padding: 1px 4px;
+      border-radius: 3px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    /* Quick Operations Shortcuts Bar */
+    .quick-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 20px;
+      flex-wrap: wrap;
+    }
+
+    .quick-nav-title {
+      font-family: var(--font-mono);
+      letter-spacing: 0.06em;
+    }
+
+    .quick-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .quick-nav-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .quick-nav-item:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+      border-color: var(--border-input);
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+    .pill-dot.red { background: var(--sev-critical); }
+    .pill-dot.orange { background: var(--sev-high); }
+    .pill-dot.purple { background: var(--accent-purple); }
+    .pill-dot.blue { background: var(--sev-low); }
+    .pill-dot.cyan { background: var(--accent-cyan); }
+    .pill-dot.emerald { background: var(--accent-green); }
+
+    /* Dashboard Rows */
     .grid-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 2fr 1fr;
       gap: 16px;
     }
 
@@ -581,75 +878,36 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       }
     }
 
-    /* Common Card Panels */
-    .chart-panel, .attackers-panel, .targets-panel, .patterns-panel {
-      background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      border-radius: 8px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .panel-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .view-link {
-      color: var(--accent-orange);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .view-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Toggle Pills */
-    .time-range-toggles, .target-type-toggles {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 2px;
+    .header-title-col {
+      display: flex;
+      flex-direction: column;
       gap: 2px;
     }
 
-    .toggle-pill-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 10px;
-      padding: 3px 8px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-
-    .toggle-pill-btn.active {
-      background: var(--bg-nav-active);
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text-primary);
+      letter-spacing: -0.01em;
     }
 
-    /* Spline Chart */
+    /* Chart Panel */
     .chart-legend {
       display: flex;
       align-items: center;
       gap: 16px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
-      padding: 4px 0;
     }
 
     .legend-item {
@@ -660,13 +918,14 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
     }
 
     .legend-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
     }
 
     .legend-label {
       color: var(--text-secondary);
+      font-weight: 500;
     }
 
     .legend-pct {
@@ -676,79 +935,84 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 
     .spline-chart-container {
       position: relative;
-      height: 170px;
       width: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      height: 180px;
     }
 
     .spline-svg {
       width: 100%;
-      height: 120px;
+      height: 140px;
       overflow: visible;
     }
 
     .histogram-baseline {
       display: flex;
       align-items: flex-end;
-      gap: 4px;
-      height: 20px;
-      padding-top: 4px;
-      border-top: 1px dashed var(--chart-grid);
+      height: 24px;
+      gap: 2px;
+      margin-top: 4px;
+      padding: 0 4px;
     }
 
     .histo-bar-col {
       flex: 1;
-      height: 100%;
       display: flex;
       align-items: flex-end;
+      height: 100%;
     }
 
     .histo-bar {
       width: 100%;
-      background: rgba(255, 122, 26, 0.45);
-      border-radius: 1px 1px 0 0;
-      min-height: 2px;
+      background: var(--border-input);
+      border-radius: 1px;
+      transition: height 0.2s ease, background-color 0.2s ease;
+    }
+
+    .histo-bar-col:hover .histo-bar {
+      background: var(--accent-orange);
     }
 
     .time-axis-labels {
       display: flex;
       justify-content: space-between;
-      font-size: 9px;
-      color: var(--text-muted);
+      font-size: 10px;
       font-family: var(--font-mono);
-      padding-top: 4px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 4px;
     }
 
-    /* Attackers Table */
+    /* Top Attackers List */
     .table-sub-header {
       display: flex;
       justify-content: space-between;
-      padding: 4px 8px;
-      border-bottom: 1px solid var(--border-subtle);
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-muted);
-      font-family: var(--font-mono);
+      letter-spacing: 0.05em;
       text-transform: uppercase;
+      font-family: var(--font-mono);
+      padding: 6px 8px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
     }
 
     .attackers-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .attacker-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 8px;
-      border-radius: 4px;
-      background: rgba(255, 255, 255, 0.02);
+      padding: 8px 10px;
+      background: var(--bg-muted);
       border: 1px solid var(--border-subtle);
-      transition: background 0.15s ease;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .attacker-row:hover {
@@ -762,26 +1026,31 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       gap: 8px;
     }
 
-    .entity-flag {
-      font-size: 12px;
+    .ip-meta-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     .attacker-ip {
-      font-size: 11px;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-primary);
     }
 
     .cloud-pill {
       font-size: 9px;
-      padding: 1px 5px;
-      border-radius: 3px;
-      background: rgba(74, 108, 255, 0.15);
-      color: #8CA3FF;
-      border: 1px solid rgba(74, 108, 255, 0.25);
+      font-weight: 600;
+      color: var(--accent-orange);
+      background: var(--accent-orange-subtle);
+      border: 1px solid var(--accent-orange-border);
+      padding: 1px 4px;
+      border-radius: 2px;
+      width: fit-content;
     }
 
     .attacker-hits {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-primary);
     }
 
@@ -796,143 +1065,143 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(255, 255, 255, 0.02);
+      padding: 8px 10px;
+      background: var(--bg-muted);
       border: 1px solid var(--border-subtle);
-      border-radius: 4px;
-      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease;
     }
 
     .target-row:hover {
       background: var(--bg-hover);
-      border-color: var(--border-default);
+    }
+
+    .target-name-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .route-icon {
+      color: var(--accent-cyan);
+      font-size: 12px;
     }
 
     .target-name {
-      font-size: 11px;
-      color: var(--text-secondary);
-    }
-
-    .target-hits {
-      font-size: 11px;
-      font-weight: 600;
+      font-size: 12px;
       color: var(--text-primary);
     }
 
-    /* Behavioral Patterns */
+    .target-hits {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Patterns Panel */
     .patterns-chart-wrap {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .patterns-bars-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .pattern-bar-item {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      align-items: center;
-      gap: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pattern-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
     }
 
     .pattern-label {
-      font-size: 11px;
       color: var(--text-secondary);
-      text-align: right;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .pattern-val {
+      color: var(--text-primary);
     }
 
     .pattern-bar-track {
-      width: 100%;
-      height: 18px;
-      background: rgba(36, 33, 38, 0.4);
-      border-radius: 4px;
-      position: relative;
+      height: 6px;
+      background: var(--bg-muted);
+      border-radius: var(--radius-full);
+      overflow: hidden;
     }
 
     .pattern-bar-fill {
       height: 100%;
-      background: rgba(196, 138, 69, 0.18);
-      border: 1px solid #C48A45;
-      box-shadow: 0 0 8px rgba(196, 138, 69, 0.2);
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 6px;
-      transition: width 0.4s ease-out;
-      min-width: 24px;
-    }
-
-    .pattern-val {
-      font-size: 9px;
-      font-weight: 700;
-      color: #F2F0F2;
+      background: linear-gradient(90deg, var(--accent-orange) 0%, var(--accent-amber) 100%);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
     }
 
     .patterns-x-axis {
       display: flex;
       justify-content: space-between;
-      margin-left: 152px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      margin-top: 4px;
+      border-top: 1px solid var(--border-subtle);
       padding-top: 4px;
-      border-top: 1px dashed var(--chart-grid);
     }
 
-    .x-tick-label {
-      font-size: 9px;
-      color: var(--text-muted);
+    /* Recent Incidents Panel */
+    .recent-incidents-panel {
+      margin-top: 4px;
+    }
+
+    .threat-category-badge {
+      font-size: 10px;
       font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+    }
+
+    .action-btn {
+      padding: 3px 8px;
+      font-size: 11px;
     }
 
     /* Skeleton States */
-    .attackers-skeleton, .targets-skeleton, .patterns-skeleton {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px 0;
-    }
-
     .skeleton-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .skeleton-pattern-row {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      align-items: center;
+      padding: 8px 0;
       gap: 12px;
     }
 
     .skeleton-bar {
-      height: 14px;
-      background: rgba(255, 255, 255, 0.04);
+      height: 12px;
+      background: var(--bg-muted);
       border-radius: 4px;
       animation: pulse 1.5s infinite;
     }
-
     .skeleton-bar.short { width: 50px; }
     .skeleton-bar.medium { width: 140px; }
     .skeleton-bar.long { width: 220px; }
-    .skeleton-bar.track-placeholder { width: 100%; height: 18px; }
 
     .empty-compact {
       text-align: center;
-      padding: 12px 0;
+      padding: 12px;
     }
 
-    /* Error Panel */
     .error-panel {
-      border-color: var(--sev-critical-border);
-      background: var(--sev-critical-bg);
-      color: var(--sev-critical);
+      border-left: 3px solid var(--sev-critical);
       padding: 16px;
     }
 
@@ -940,13 +1209,13 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
-      margin-bottom: 6px;
+      color: var(--sev-critical);
     }
 
     .error-detail {
-      font-size: 13px;
-      color: var(--text-primary);
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     .mt-3 {
@@ -1004,13 +1273,19 @@ export class OverviewComponent implements OnInit {
     return ratio.toFixed(1);
   }
 
+  calculateAnomalyRatioNumber(data: SecurityOverview): number {
+    if (!data.totalEvents24h || data.totalEvents24h === 0) return 0;
+    const ratio = (data.totalAnomalies24h / data.totalEvents24h) * 100;
+    return Math.min(100, Math.max(2, Math.round(ratio)));
+  }
+
   getCategoryBreakdown(data: SecurityOverview): { name: string; percentage: number; color: string }[] {
     if (!data.incidentsByCategory) return [];
     const entries = Object.entries(data.incidentsByCategory);
     const total = entries.reduce((acc, [, val]) => acc + val, 0);
     if (total === 0) return [];
 
-    const colors = ['#4A6CFF', '#2ECC71', '#FF7A1A', '#7B61FF', '#C48A45'];
+    const colors = ['#2563EB', '#16A34A', '#EA580C', '#7C3AED', '#D97706'];
     return entries.map(([key, val], idx) => ({
       name: key.replace(/_/g, ' '),
       percentage: Math.round((val / total) * 100),

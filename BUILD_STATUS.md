@@ -42,7 +42,7 @@
 | **Security API Service** | `security-api.service.spec.ts` | 44 | 0 | **SUCCESS** |
 | **Auth Service** | `auth.service.spec.ts` | 3 | 0 | **SUCCESS** |
 | **Auth Guard** | `auth.guard.spec.ts` | 3 | 0 | **SUCCESS** |
-| **Overview Component** | `overview.component.spec.ts` | 4 | 0 | **SUCCESS** |
+| **Overview Component (shadcn Glassmorphic)** | `overview.component.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Badge Components** | `badge.component.spec.ts` | 1 | 0 | **SUCCESS** |
 | **Incidents Queue** | `incidents-list.component.spec.ts` | 5 | 0 | **SUCCESS** |
 | **Incident Detail** | `incident-detail.component.spec.ts` | 6 | 0 | **SUCCESS** |
@@ -71,7 +71,7 @@
 | **Self-Healing AI Center (Phase 8.2)** | `self-healing-center.component.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Federation Center (Phase 8.3)** | `federation-center.component.spec.ts` | 6 | 0 | **SUCCESS** |
 | **Threat Graph Intelligence (Phase 8.4)** | `threat-graph.component.spec.ts` | 5 | 0 | **SUCCESS** |
-| **Total Frontend Tests** | — | **265** | **0** | **BUILD SUCCESS** |
+| **Total Frontend Tests** | — | **267** | **0** | **BUILD SUCCESS** |
 
 ### 1.3 Python Simulation Test Suite (pytest / pytest-asyncio / respx)
 - **Framework & Tooling:** Python 3.14.0 / pytest 9.2.0 / pytest-asyncio 1.4.1 / respx 0.23.1
@@ -112,9 +112,9 @@
 ### 2.1 Verification Mode Distinction
 - **Offline Mocked Verification:** **100% SUCCESS**
   - Backend Platform Services: 549 tests passing (`mvn test`).
-  - Frontend Angular SOC Dashboard: 265 tests passing (`npm test -- --watch=false`).
+  - Frontend Angular SOC Dashboard: 267 tests passing (`npm test -- --watch=false`).
   - Python Simulation Framework: 213 tests passing (`pytest simulation/tests`).
-  - Grand Total Repository Tests: **1,027 tests passing** (100% BUILD SUCCESS).
+  - Grand Total Repository Tests: **1,029 tests passing** (100% BUILD SUCCESS).
 - **Live Local Integration Status:** **RUNTIME ALIGNED & SOC VERIFIED (`PHASE_7_3_1_1_ACCEPTED`)**
   - Live Acceptance Report: `docs/phase-7-3-1-1-live-campaign-acceptance.md`.
   - Orchestration Architecture Spec: `docs/phase-7-3-1-simulation-orchestration.md`.
