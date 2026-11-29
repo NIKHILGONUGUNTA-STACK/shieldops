@@ -46,13 +46,16 @@ describe('NavbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render clean navbar layout with search input placed first', () => {
+  it('should render clean navbar layout with search trigger button', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.brand-name')).toBeFalsy();
-    expect(compiled.querySelector('.global-search-input')).toBeTruthy();
+    expect(compiled.querySelector('.nav-search-trigger-btn')).toBeTruthy();
   });
 
-  it('should display Wallarm-style global search input', () => {
+  it('should display global search input inside command modal', () => {
+    component.showSearchModal = true;
+    fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
     const searchInput = compiled.querySelector('.global-search-input') as HTMLInputElement;
     expect(searchInput).toBeTruthy();
@@ -64,12 +67,15 @@ describe('NavbarComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['/events'], { queryParams: { correlationId: 'corr-xyz-123' } });
   });
 
-  it('should display ADVISORY MODE indicator', () => {
+  it('should display AUTONOMOUS ENFORCEMENT indicator', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.threat-label')?.textContent).toContain('ENGINE: ADVISORY MODE');
+    expect(compiled.querySelector('.threat-label')?.textContent).toContain('ENGINE: AUTONOMOUS ENFORCEMENT');
   });
 
-  it('should display authenticated user details and trigger logout', () => {
+  it('should display authenticated user details in profile modal and trigger logout', () => {
+    component.showProfileModal = true;
+    fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.username')?.textContent).toContain('analyst-user');
     expect(compiled.querySelector('.user-role-badge')?.textContent).toContain('ANALYST');
@@ -92,15 +98,17 @@ describe('NavbarComponent', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('.notifications-dropdown')).toBeTruthy();
-    expect(compiled.querySelector('.notif-item-title')?.textContent).toContain('Live Alert');
+    expect(compiled.querySelector('.empty-title')?.textContent).toContain('All Monitored Endpoints Normal');
   });
 
-  it('should render theme toggle button and toggle theme on click', () => {
+  it('should toggle administration settings modal', () => {
+    expect(component.showSettingsModal).toBeFalse();
+    component.toggleSettingsModal();
+    expect(component.showSettingsModal).toBeTrue();
+    fixture.detectChanges();
+
     const compiled = fixture.nativeElement as HTMLElement;
-    const themeBtn = compiled.querySelector('.theme-toggle-btn') as HTMLButtonElement;
-    expect(themeBtn).toBeTruthy();
-    const initialIsDark = component.theme.isDark();
-    themeBtn.click();
-    expect(component.theme.isDark()).toBe(!initialIsDark);
+    expect(compiled.querySelector('.admin-settings-modal')).toBeTruthy();
+    expect(compiled.querySelector('.admin-modal-title')?.textContent).toContain('Platform Defense Controls');
   });
 });
