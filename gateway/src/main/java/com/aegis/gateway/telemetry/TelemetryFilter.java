@@ -46,6 +46,8 @@ public class TelemetryFilter extends OncePerRequestFilter {
     private final String streamKey;
     private io.micrometer.core.instrument.MeterRegistry meterRegistry;
     private StreamingAnomalyScorer streamingAnomalyScorer;
+    private com.aegis.gateway.protocol.GraphQlInspectorService graphQlInspectorService;
+    private com.aegis.gateway.protocol.GrpcInspectorService grpcInspectorService;
 
     public TelemetryFilter(
             StringRedisTemplate redisTemplate,
@@ -59,6 +61,16 @@ public class TelemetryFilter extends OncePerRequestFilter {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     public void setStreamingAnomalyScorer(StreamingAnomalyScorer streamingAnomalyScorer) {
         this.streamingAnomalyScorer = streamingAnomalyScorer;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setGraphQlInspectorService(com.aegis.gateway.protocol.GraphQlInspectorService graphQlInspectorService) {
+        this.graphQlInspectorService = graphQlInspectorService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setGrpcInspectorService(com.aegis.gateway.protocol.GrpcInspectorService grpcInspectorService) {
+        this.grpcInspectorService = grpcInspectorService;
     }
 
     @org.springframework.beans.factory.annotation.Autowired(required = false)
@@ -243,6 +255,36 @@ public class TelemetryFilter extends OncePerRequestFilter {
                 );
                 if (outlierCheck.isOutlier() && "NONE".equals(anomalyFlags)) {
                     anomalyFlags = outlierCheck.outlierType();
+                }
+            }
+
+            String reqContentType = request.getContentType();
+            if (graphQlInspectorService != null && uri.contains("/graphql")) {
+                byte[] reqBytes = request.getContentAsByteArray();
+                String reqStr = reqBytes != null ? new String(reqBytes, StandardCharsets.UTF_8) : "";
+                com.aegis.gateway.protocol.GraphQlAstResult gql = graphQlInspectorService.inspectJsonPayload(reqStr);
+                if (resourceType == null) {
+                    resourceType = "GRAPHQL";
+                }
+                if (resourceId == null && !gql.extractedIds().isEmpty()) {
+                    resourceId = gql.extractedIds().get(0);
+                }
+                if (!gql.violations().isEmpty() && "NONE".equals(anomalyFlags)) {
+                    anomalyFlags = gql.violations().get(0);
+                }
+            } else if (grpcInspectorService != null && reqContentType != null
+                    && reqContentType.toLowerCase(Locale.ROOT).startsWith("application/grpc")) {
+                com.aegis.gateway.protocol.GrpcMetadataResult grpc = grpcInspectorService.inspect(
+                    uri, reqContentType, request.getContentAsByteArray()
+                );
+                if (resourceType == null) {
+                    resourceType = "GRPC";
+                }
+                if (resourceId == null) {
+                    resourceId = grpc.serviceName() + "/" + grpc.methodName();
+                }
+                if (!grpc.violations().isEmpty() && "NONE".equals(anomalyFlags)) {
+                    anomalyFlags = grpc.violations().get(0);
                 }
             }
 
