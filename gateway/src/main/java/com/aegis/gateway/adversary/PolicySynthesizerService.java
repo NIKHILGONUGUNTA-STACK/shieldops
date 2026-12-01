@@ -22,15 +22,26 @@ public class PolicySynthesizerService {
 
     private final WorkflowStateService workflowStateService;
     private final AdversaryCampaignService adversaryCampaignService;
+    private final FormalPolicyVerifier formalPolicyVerifier;
     private final Map<String, CandidatePolicy> candidates = new ConcurrentHashMap<>();
 
     @Autowired
     public PolicySynthesizerService(
             WorkflowStateService workflowStateService,
-            AdversaryCampaignService adversaryCampaignService) {
+            AdversaryCampaignService adversaryCampaignService,
+            @Autowired(required = false) FormalPolicyVerifier formalPolicyVerifier) {
         this.workflowStateService = workflowStateService;
         this.adversaryCampaignService = adversaryCampaignService;
+        this.formalPolicyVerifier = formalPolicyVerifier != null
+            ? formalPolicyVerifier
+            : new FormalPolicyVerifier(workflowStateService);
         initSeedCandidates();
+    }
+
+    public PolicySynthesizerService(
+            WorkflowStateService workflowStateService,
+            AdversaryCampaignService adversaryCampaignService) {
+        this(workflowStateService, adversaryCampaignService, null);
     }
 
     private void initSeedCandidates() {
@@ -138,6 +149,14 @@ public class PolicySynthesizerService {
         return updated;
     }
 
+    public PolicyVerificationResult verifyCandidate(String candidateId) {
+        CandidatePolicy candidate = candidates.get(candidateId);
+        if (candidate == null) {
+            throw new IllegalArgumentException("Candidate policy not found: " + candidateId);
+        }
+        return formalPolicyVerifier.verify(candidate);
+    }
+
     public CandidatePolicy promoteCandidate(String candidateId) {
         CandidatePolicy candidate = candidates.get(candidateId);
         if (candidate == null) {
@@ -146,6 +165,11 @@ public class PolicySynthesizerService {
 
         if (candidate.shadowFpr() > 0.05) {
             throw new IllegalStateException("Cannot promote candidate policy with elevated false positive rate: " + candidate.shadowFpr());
+        }
+
+        PolicyVerificationResult proof = formalPolicyVerifier.verify(candidate);
+        if (!proof.passed()) {
+            throw new IllegalStateException("Formal policy verification failed: " + proof.proofSummary());
         }
 
         // Hot-load into Gateway edge workflow enforcement

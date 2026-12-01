@@ -87,6 +87,12 @@ public class AdversaryController {
         return ResponseEntity.ok(evaluated);
     }
 
+    @PostMapping("/synthesizer/verify/{id}")
+    @PreAuthorize("hasAnyRole('SECURITY_ADMIN', 'SECURITY_ANALYST')")
+    public ResponseEntity<PolicyVerificationResult> verifyCandidate(@PathVariable String id) {
+        return ResponseEntity.ok(synthesizerService.verifyCandidate(id));
+    }
+
     @PostMapping("/synthesizer/promote/{id}")
     @PreAuthorize("hasRole('SECURITY_ADMIN')")
     public ResponseEntity<CandidatePolicy> promoteCandidate(@PathVariable String id) {
