@@ -1515,6 +1515,19 @@ export interface CandidatePolicy {
   synthesizedFromCampaignId: string;
 }
 
+export interface PolicyVerificationResult {
+  candidateId: string;
+  ruleId: string;
+  passed: boolean;
+  regexSafe: boolean;
+  cycleFree: boolean;
+  slaNonInterferenceVerified: boolean;
+  noShadowConflict: boolean;
+  violations: string[];
+  proofSummary: string;
+  verifiedAt: string;
+}
+
 // ============================================================================
 // Phase 8.3 — Multi-Region Federated Policy Consensus Models
 // ============================================================================

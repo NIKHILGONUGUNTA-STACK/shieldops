@@ -5,7 +5,8 @@ import { SecurityApiService } from '../../core/services/security-api.service';
 import {
   AdversaryCampaign,
   CandidatePolicy,
-  AdversaryMutationStrategy
+  AdversaryMutationStrategy,
+  PolicyVerificationResult
 } from '../../core/models/security.models';
 
 @Component({
@@ -238,6 +239,14 @@ import {
                       <button *ngIf="cand.status === 'CANDIDATE' || cand.status === 'EVALUATING'" class="btn btn-xs btn-outline" (click)="evaluateShadow(cand.id)">
                         Shadow Eval (25)
                       </button>
+                      <button *ngIf="cand.status !== 'PROMOTED'" class="btn btn-xs btn-outline" (click)="verifyFormalProof(cand.id)">
+                        Formal Verify
+                      </button>
+                      <span *ngIf="verificationResults[cand.id]" class="badge"
+                        [ngClass]="verificationResults[cand.id].passed ? 'badge-success' : 'badge-danger'"
+                        [title]="verificationResults[cand.id].proofSummary">
+                        {{ verificationResults[cand.id].passed ? 'PROOF PASSED' : 'PROOF FAILED' }}
+                      </span>
                       <button *ngIf="cand.status === 'SAFE_FOR_PROMOTION'" class="btn btn-xs btn-teal" (click)="promotePolicy(cand.id)">
                         Promote to Edge
                       </button>
@@ -452,6 +461,7 @@ export class SelfHealingCenterComponent implements OnInit {
 
   campaigns: AdversaryCampaign[] = [];
   candidates: CandidatePolicy[] = [];
+  verificationResults: Record<string, PolicyVerificationResult> = {};
 
   showRunModal = false;
   newCampaign = {
@@ -529,6 +539,14 @@ export class SelfHealingCenterComponent implements OnInit {
         if (idx !== -1) {
           this.candidates[idx] = evaluated;
         }
+      }
+    });
+  }
+
+  verifyFormalProof(candidateId: string): void {
+    this.securityApi.verifyCandidatePolicy(candidateId).subscribe({
+      next: proof => {
+        this.verificationResults = { ...this.verificationResults, [candidateId]: proof };
       }
     });
   }

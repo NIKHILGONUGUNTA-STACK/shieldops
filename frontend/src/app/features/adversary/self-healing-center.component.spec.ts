@@ -4,7 +4,8 @@ import { SelfHealingCenterComponent } from './self-healing-center.component';
 import { SecurityApiService } from '../../core/services/security-api.service';
 import {
   AdversaryCampaign,
-  CandidatePolicy
+  CandidatePolicy,
+  PolicyVerificationResult
 } from '../../core/models/security.models';
 
 describe('SelfHealingCenterComponent', () => {
@@ -19,6 +20,7 @@ describe('SelfHealingCenterComponent', () => {
       'getCandidatePolicies',
       'synthesizePolicy',
       'evaluateShadowFpr',
+      'verifyCandidatePolicy',
       'promoteCandidatePolicy'
     ]);
 
@@ -179,5 +181,26 @@ describe('SelfHealingCenterComponent', () => {
     expect(mockSecurityApi.promoteCandidatePolicy).toHaveBeenCalledWith('CAND-POL-001');
     expect(component.candidates[0].status).toBe('PROMOTED');
     expect(component.promotedCount).toBe(1);
+  });
+
+  it('should verify candidate formal proof and store SLA non-interference result', () => {
+    const proof: PolicyVerificationResult = {
+      candidateId: 'CAND-POL-001',
+      ruleId: 'RULE-WF-BENEFICIARY-01',
+      passed: true,
+      regexSafe: true,
+      cycleFree: true,
+      slaNonInterferenceVerified: true,
+      noShadowConflict: true,
+      violations: [],
+      proofSummary: 'FORMAL_PROOF_PASSED: Regex-safe, cycle-free DAG, SLA non-interfering, zero rule conflicts.',
+      verifiedAt: new Date().toISOString()
+    };
+    mockSecurityApi.verifyCandidatePolicy.and.returnValue(of(proof));
+
+    component.verifyFormalProof('CAND-POL-001');
+    expect(mockSecurityApi.verifyCandidatePolicy).toHaveBeenCalledWith('CAND-POL-001');
+    expect(component.verificationResults['CAND-POL-001']?.passed).toBeTrue();
+    expect(component.verificationResults['CAND-POL-001']?.slaNonInterferenceVerified).toBeTrue();
   });
 });

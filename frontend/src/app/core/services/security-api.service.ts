@@ -87,6 +87,7 @@ import {
   ChallengeMetrics,
   AdversaryCampaign,
   CandidatePolicy,
+  PolicyVerificationResult,
   FederationNode,
   FederatedPolicyPayload,
   ConsensusVerificationResult,
@@ -1207,6 +1208,11 @@ export class SecurityApiService {
 
   evaluateShadowFpr(candidateId: string, shadowBatchSize = 25): Observable<CandidatePolicy> {
     return this.http.post<CandidatePolicy>(`${this.baseUrl}/api/v1/security/adversary/synthesizer/evaluate/${encodeURIComponent(candidateId)}`, { shadowBatchSize })
+      .pipe(catchError(this.handleError));
+  }
+
+  verifyCandidatePolicy(candidateId: string): Observable<PolicyVerificationResult> {
+    return this.http.post<PolicyVerificationResult>(`${this.baseUrl}/api/v1/security/adversary/synthesizer/verify/${encodeURIComponent(candidateId)}`, {})
       .pipe(catchError(this.handleError));
   }
 
