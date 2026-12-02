@@ -39,12 +39,14 @@ app = typer.Typer(
 config_app = typer.Typer(help="Inspect and validate simulation configuration.")
 scenarios_app = typer.Typer(help="Inspect registered simulation scenarios.")
 campaign_app = typer.Typer(help="Orchestrate and execute multi-stage simulation campaigns.")
+benchmark_app = typer.Typer(help="Run Phase 9.0 unified Markov/Welford/Louvain benchmarks.")
 from simulation.evaluation.cli_commands import evaluate_app
 
 app.add_typer(config_app, name="config")
 app.add_typer(scenarios_app, name="scenarios")
 app.add_typer(campaign_app, name="campaign")
 app.add_typer(evaluate_app, name="evaluate")
+app.add_typer(benchmark_app, name="benchmark")
 
 console = Console()
 
@@ -562,6 +564,51 @@ def campaign_run_cmd(
         title="Execution Summary",
         border_style="green" if summary.overall_passed else "yellow"
     ))
+
+
+@benchmark_app.command("run")
+def benchmark_run_cmd(
+    seed: int = typer.Option(42, "--seed", help="Deterministic PRNG seed"),
+    benign_sessions: int = typer.Option(60, "--benign-sessions", help="Number of benign evaluation sessions"),
+    step_skip: int = typer.Option(20, "--step-skip", help="Number of Markov step-skipping attack traces"),
+    volumetric: int = typer.Option(15, "--volumetric", help="Number of Welford volumetric outlier spikes"),
+    max_p95_ms: float = typer.Option(10.0, "--max-p95-ms", help="Maximum allowed P95 analytical latency in ms"),
+    output: Optional[str] = typer.Option(None, "--output", "-o", help="Optional JSON report output path"),
+) -> None:
+    """Runs the Phase 9.0 unified Markov, Welford, and Louvain benchmark harness."""
+    from pathlib import Path
+    from simulation.benchmark import BenchmarkConfig, UnifiedBenchmarkHarness
+
+    cfg = BenchmarkConfig(
+        seed=seed,
+        benign_sessions=benign_sessions,
+        step_skip_attacks=step_skip,
+        volumetric_spikes=volumetric,
+        max_p95_latency_ms=max_p95_ms,
+    )
+    report = UnifiedBenchmarkHarness(cfg).run()
+
+    table = Table(title=f"Phase 9.0 Unified Benchmark ({report.benchmark_id})", header_style="bold cyan")
+    table.add_column("Metric", style="bold white", width=32)
+    table.add_column("Value", style="green")
+    table.add_row("Overall Attack Recall", f"{report.detection.overall_attack_recall * 100:.2f}%")
+    table.add_row("False Positive Rate", f"{report.detection.false_positive_rate * 100:.2f}% ({report.detection.false_positives} FP)")
+    table.add_row("Markov Funnels Extracted", str(report.detection.markov_funnels_extracted))
+    table.add_row("Step-Skip Attacks Detected", f"{report.detection.step_skip_detected}/{step_skip}")
+    table.add_row("Welford Outliers Detected", f"{report.detection.volumetric_outliers_detected}/{volumetric}")
+    table.add_row("Louvain Syndicates Detected", str(report.detection.louvain_syndicates_detected))
+    table.add_row("Latency P50 / P95", f"{report.latency.p50_ms:.3f} ms / {report.latency.p95_ms:.3f} ms")
+    table.add_row("Throughput", f"{report.latency.throughput_eps:.1f} events/s")
+    table.add_row("SLA Gate", "[bold green]PASS[/bold green]" if report.sla_passed else "[bold red]FAIL[/bold red]")
+    console.print(table)
+
+    if output:
+        out_path = Path(output)
+        UnifiedBenchmarkHarness.export_json(report, out_path)
+        console.print(f"[dim]Exported benchmark report to {out_path}[/dim]")
+
+    if not report.sla_passed:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":
