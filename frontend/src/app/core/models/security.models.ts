@@ -1674,4 +1674,46 @@ export interface ValidationSummary {
   recentViolations: ValidationViolationRecord[];
 }
 
+// ============================================================================
+// Phase 9.3 — Atomic Inline Rate Limiting & L7 Burst Protection Models
+// ============================================================================
+
+export interface RateLimitPolicy {
+  tier: string;
+  requestsPerWindow: number;
+  windowSeconds: number;
+  enabled: boolean;
+}
+
+export interface RateLimitDecision {
+  allowed: boolean;
+  limit: number;
+  remaining: number;
+  resetEpochSeconds: number;
+  retryAfterSeconds: number;
+  bucketKey: string;
+  tier: string;
+  mode: string;
+}
+
+export interface RateLimitShedEvent {
+  bucketKey: string;
+  tier: string;
+  path: string;
+  mode: string;
+  retryAfterSeconds: number;
+  timestamp: string;
+}
+
+export interface RateLimitMetrics {
+  totalEvaluated: number;
+  totalAllowed: number;
+  totalShed: number;
+  fallbackActivations: number;
+  activeLocalBuckets: number;
+  policies: RateLimitPolicy[];
+  recentShedEvents: RateLimitShedEvent[];
+}
+
+
 

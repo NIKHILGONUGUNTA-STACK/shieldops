@@ -75,6 +75,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'rate-limit-guard',
+    loadComponent: () => import('./features/rate-limit-guard/rate-limit-guard.component').then(m => m.RateLimitGuardComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'sensitive-data',
     loadComponent: () => import('./features/sensitive-data/sensitive-data.component').then(m => m.SensitiveDataComponent),
     canActivate: [authGuard]

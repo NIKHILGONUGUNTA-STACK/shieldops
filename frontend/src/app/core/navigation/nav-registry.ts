@@ -129,6 +129,14 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Inline JSON mass-assignment protection and outbound SSRF URL defense telemetry'
       },
       {
+        id: 'rate-limit-guard',
+        label: 'Rate Limit Guard',
+        path: '/rate-limit-guard',
+        icon: 'shield-alert',
+        availability: 'implemented',
+        description: 'Atomic Redis Lua L7 rate limiting, 429 burst shedding, and quota tier policies'
+      },
+      {
         id: 'sensitive-data',
         label: 'Sensitive Data Inventory',
         path: '/sensitive-data',

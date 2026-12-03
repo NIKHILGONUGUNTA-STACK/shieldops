@@ -100,7 +100,10 @@ import {
   SecurityGraphTopology,
   QuarantineClusterRequest,
   ValidationDecision,
-  ValidationSummary
+  ValidationSummary,
+  RateLimitPolicy,
+  RateLimitDecision,
+  RateLimitMetrics
 } from '../models/security.models';
 
 @Injectable({
@@ -1314,6 +1317,25 @@ export class SecurityApiService {
 
   testValidationPayload(path: string, body: string): Observable<ValidationDecision> {
     return this.http.post<ValidationDecision>(`${this.baseUrl}/api/v1/security/validation/test-payload`, { path, body })
+      .pipe(catchError(this.handleError));
+  }
+
+  // --------------------------------------------------------------------------
+  // Phase 9.3 — Atomic Inline Rate Limiting & L7 Burst Protection APIs
+  // --------------------------------------------------------------------------
+
+  getRateLimitMetrics(): Observable<RateLimitMetrics> {
+    return this.http.get<RateLimitMetrics>(`${this.baseUrl}/api/v1/security/ratelimit/metrics`)
+      .pipe(catchError(this.handleError));
+  }
+
+  upsertRateLimitPolicy(policy: RateLimitPolicy): Observable<RateLimitPolicy> {
+    return this.http.post<RateLimitPolicy>(`${this.baseUrl}/api/v1/security/ratelimit/policies`, policy)
+      .pipe(catchError(this.handleError));
+  }
+
+  probeRateLimit(clientIp: string, path: string): Observable<RateLimitDecision> {
+    return this.http.post<RateLimitDecision>(`${this.baseUrl}/api/v1/security/ratelimit/probe`, { clientIp, path })
       .pipe(catchError(this.handleError));
   }
 
