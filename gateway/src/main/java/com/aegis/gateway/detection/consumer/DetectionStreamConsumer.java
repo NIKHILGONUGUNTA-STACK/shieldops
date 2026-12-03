@@ -84,6 +84,9 @@ public class DetectionStreamConsumer {
     }
 
     private void ensureGroupCreated() {
+        if (redisTemplate == null || redisTemplate.opsForStream() == null) {
+            return;
+        }
         try {
             redisTemplate.opsForStream().createGroup(streamKey, ReadOffset.from("0"), groupName);
             groupInitialized = true;

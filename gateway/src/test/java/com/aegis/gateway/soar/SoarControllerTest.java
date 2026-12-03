@@ -60,13 +60,21 @@ class SoarControllerTest {
     @Test
     @DisplayName("GET /api/v1/security/soar/waf/rules returns active bans for SECURITY_ANALYST")
     void testGetWafRules() throws Exception {
-        dynamicWafService.addBan("198.51.100.99", "Automated threat block", "INC-TEST-01", Duration.ofHours(2), "SOAR");
+        dynamicWafService.getActiveBans().stream()
+                .filter(r -> "198.51.100.99".equals(r.ipOrCidr()))
+                .forEach(r -> dynamicWafService.removeBan(r.id()));
 
-        mockMvc.perform(get("/api/v1/security/soar/waf/rules")
-                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_SECURITY_ANALYST"))))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))))
-                .andExpect(jsonPath("$[?(@.ipOrCidr == '198.51.100.99')].reason", contains("Automated threat block")));
+        WafBanRule added = dynamicWafService.addBan("198.51.100.99", "Automated threat block", "INC-TEST-01", Duration.ofHours(2), "SOAR");
+
+        try {
+            mockMvc.perform(get("/api/v1/security/soar/waf/rules")
+                            .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_SECURITY_ANALYST"))))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))))
+                    .andExpect(jsonPath("$[?(@.ipOrCidr == '198.51.100.99')].reason", contains("Automated threat block")));
+        } finally {
+            dynamicWafService.removeBan(added.id());
+        }
     }
 
     @Test
