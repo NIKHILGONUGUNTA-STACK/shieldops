@@ -241,3 +241,13 @@ envoyFilter:
   workloadSelector:
     app: "protected-workload"
 
+# -----------------------------------------------------------------------------
+# Phase 9.4 — East-West Istio Strict mTLS & Zero-Trust SPIFFE Identity
+# -----------------------------------------------------------------------------
+meshMtls:
+  enabled: true
+  mode: "STRICT"
+  trustDomain: "cluster.local"
+  gatewayServiceAccount: "aegis-gateway"
+
+

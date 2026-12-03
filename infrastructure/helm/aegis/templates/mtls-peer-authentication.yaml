@@ -1,0 +1,12 @@
+{{- if .Values.meshMtls.enabled }}
+apiVersion: security.istio.io/v1beta1
+kind: PeerAuthentication
+metadata:
+  name: {{ include "aegis.fullname" . }}-strict-mtls
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegis.labels" . | nindent 4 }}
+spec:
+  mtls:
+    mode: {{ .Values.meshMtls.mode | default "STRICT" }}
+{{- end }}

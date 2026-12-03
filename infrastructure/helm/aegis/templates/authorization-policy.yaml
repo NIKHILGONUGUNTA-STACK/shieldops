@@ -1,0 +1,31 @@
+{{- if .Values.meshMtls.enabled }}
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: {{ include "aegis.fullname" . }}-east-west-zero-trust
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aegis.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/part-of: aegis-microservices
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - "{{ .Values.meshMtls.trustDomain | default "cluster.local" }}/ns/{{ .Release.Namespace }}/sa/{{ .Values.meshMtls.gatewayServiceAccount | default "aegis-gateway" }}"
+      to:
+        - operation:
+            ports:
+              - "8081"
+              - "8082"
+              - "8083"
+            paths:
+              - "/api/v1/customers*"
+              - "/api/v1/accounts*"
+              - "/api/v1/transactions*"
+              - "/api/v1/transfers*"
+              - "/actuator/health*"
+{{- end }}

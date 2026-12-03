@@ -209,3 +209,32 @@ class TestResourceQuotasAndHealthProbes:
         assert "readinessProbe" in content
         assert "runAsNonRoot: true" in content
         assert "resources" in content
+
+
+class TestZeroTrustMeshMtls:
+    """Validates Phase 9.4 Istio Strict mTLS & East-West AuthorizationPolicy manifests."""
+
+    def test_peer_authentication_strict_mtls(self):
+        content = read_template("mtls-peer-authentication.yaml")
+        assert "security.istio.io/v1beta1" in content
+        assert "kind: PeerAuthentication" in content
+        assert "STRICT" in content
+
+    def test_authorization_policy_least_privilege_spiffe(self):
+        content = read_template("authorization-policy.yaml")
+        assert "security.istio.io/v1beta1" in content
+        assert "kind: AuthorizationPolicy" in content
+        assert "action: ALLOW" in content
+        assert "aegis-gateway" in content
+        assert "/api/v1/customers*" in content
+        assert "/api/v1/accounts*" in content
+        assert "/api/v1/transactions*" in content
+
+    def test_mesh_mtls_values_configured(self):
+        values = load_values()
+        assert "meshMtls" in values
+        assert values["meshMtls"]["enabled"] is True
+        assert values["meshMtls"]["mode"] == "STRICT"
+        assert values["meshMtls"]["trustDomain"] == "cluster.local"
+        assert values["meshMtls"]["gatewayServiceAccount"] == "aegis-gateway"
+

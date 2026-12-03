@@ -1,0 +1,25 @@
+# Phase 9.5 — Production Secret Rotation, Error Sanitization & Tamper-Evident Audit Logs
+
+**Milestone:** Phase 9.5  
+**Status:** `PLANNED`  
+**Target Area:** `gateway/src/main/java/com/aegis/gateway/audit/`, `services/`, `frontend/`
+
+---
+
+## 1. Objective & Production Rationale
+Production compliance (PCI-DSS v4.0, SOC 2 Type II) requires: (1) zero raw secrets/PII/stack traces in error responses and logs, (2) zero static hardcoded secrets with live key rotation support, and (3) **tamper-evident, cryptographically chained audit logs** for every administrative and SOAR action.
+
+## 2. Technical Design & How It Will Be Built
+1. **Hash-Chained Immutable Audit Ledger (`AuditLedgerService.java` + Flyway `V12__immutable_audit_ledger.sql`):**
+   - Every security action (WAF ban, JWT revocation, policy promotion, kill-switch toggle, incident transition) writes an append-only record with `prevHash`, `entryHash = SHA-256(prevHash || actor || action || target || payload || timestamp)`, and sequence index.
+   - `verifyChainIntegrity()` recomputes the entire hash chain and detects any out-of-band DB row modification or deletion (`TAMPER_DETECTED`).
+2. **Error & PII Sanitization (`LogSanitizer.java` & `SecurityApiExceptionHandler.java`):**
+   - Redacts `Bearer <token>`, `eyJ...` JWTs, PANs, SSNs, and internal SQL/stack traces from all API error payloads and structured logs.
+3. **Zero-Downtime Secret Key Rotation (`KeyRotationService.java`):**
+   - Supports dual-key (`activeKey` + `previousGraceKey`) HMAC verification for `InternalTrustAttestationFilter` and outbound webhooks during secret rotation windows.
+4. **REST API & Frontend UI (shadcn UI Components):**
+   - `GET /api/v1/security/audit/ledger` and `POST /api/v1/security/audit/verify` (`SECURITY_ADMIN` / `SECURITY_ANALYST`).
+   - Angular **shadcn-style Audit Chain Verifier** panel showing chain status (`INTACT` / `TAMPER_DETECTED`), verified block count, and latest hash digest.
+
+## 3. Verification Criteria
+- Unit tests proving SHA-256 chain verification passes on valid writes and immediately detects a single-byte row tamper; dual-key rotation tests; PII redaction tests.
