@@ -121,6 +121,14 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Deterministic 6-dimension API security posture assessment, evidence coverage, and gap analysis'
       },
       {
+        id: 'validation-guard',
+        label: 'Schema & SSRF Guard',
+        path: '/validation-guard',
+        icon: 'shield-check',
+        availability: 'implemented',
+        description: 'Inline JSON mass-assignment protection and outbound SSRF URL defense telemetry'
+      },
+      {
         id: 'sensitive-data',
         label: 'Sensitive Data Inventory',
         path: '/sensitive-data',

@@ -70,6 +70,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'validation-guard',
+    loadComponent: () => import('./features/validation-guard/schema-validation-guard.component').then(m => m.SchemaValidationGuardComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'sensitive-data',
     loadComponent: () => import('./features/sensitive-data/sensitive-data.component').then(m => m.SensitiveDataComponent),
     canActivate: [authGuard]

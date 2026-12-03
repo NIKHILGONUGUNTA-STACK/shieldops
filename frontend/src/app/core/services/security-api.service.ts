@@ -98,7 +98,9 @@ import {
   SyndicateCluster,
   BlastRadiusReport,
   SecurityGraphTopology,
-  QuarantineClusterRequest
+  QuarantineClusterRequest,
+  ValidationDecision,
+  ValidationSummary
 } from '../models/security.models';
 
 @Injectable({
@@ -1294,6 +1296,25 @@ export class SecurityApiService {
       `${this.baseUrl}/api/v1/security/graph/syndicates/${encodeURIComponent(clusterId)}/quarantine`,
       payload
     ).pipe(catchError(this.handleError));
+  }
+
+  // --------------------------------------------------------------------------
+  // Phase 9.2 — Inline Schema Validation & SSRF Defense APIs
+  // --------------------------------------------------------------------------
+
+  getValidationSummary(): Observable<ValidationSummary> {
+    return this.http.get<ValidationSummary>(`${this.baseUrl}/api/v1/security/validation/summary`)
+      .pipe(catchError(this.handleError));
+  }
+
+  testSsrfUrl(url: string): Observable<ValidationDecision> {
+    return this.http.post<ValidationDecision>(`${this.baseUrl}/api/v1/security/validation/test-url`, { url })
+      .pipe(catchError(this.handleError));
+  }
+
+  testValidationPayload(path: string, body: string): Observable<ValidationDecision> {
+    return this.http.post<ValidationDecision>(`${this.baseUrl}/api/v1/security/validation/test-payload`, { path, body })
+      .pipe(catchError(this.handleError));
   }
 
   private handleError(error: HttpErrorResponse): Observable<never> {

@@ -1643,4 +1643,35 @@ export interface QuarantineClusterRequest {
   revokeTokens?: boolean;
 }
 
+// ============================================================================
+// Phase 9.2 — Inline Request Schema Validation & SSRF Defense Models
+// ============================================================================
+
+export interface ValidationDecision {
+  allowed: boolean;
+  violationCode: string;
+  reason: string;
+  blockedFields: string[];
+  blockedUrls: string[];
+  evaluatedAt: string;
+}
+
+export interface ValidationViolationRecord {
+  path: string;
+  violationCode: string;
+  blockedFields?: string[];
+  blockedUrls?: string[];
+  timestamp: string;
+}
+
+export interface ValidationSummary {
+  totalPayloadsValidated: number;
+  massAssignmentBlocked: number;
+  payloadLimitBlocked: number;
+  totalUrlsChecked: number;
+  ssrfBlockedCount: number;
+  recentSsrfBlocked: string[];
+  recentViolations: ValidationViolationRecord[];
+}
+
 
