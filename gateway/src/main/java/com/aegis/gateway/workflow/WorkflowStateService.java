@@ -199,4 +199,11 @@ public class WorkflowStateService {
             rules.add(rule);
         }
     }
+
+    public boolean removeRuleById(String ruleId) {
+        if (ruleId == null || ruleId.isBlank()) {
+            return false;
+        }
+        return rules.removeIf(r -> ruleId.equals(r.getId()));
+    }
 }

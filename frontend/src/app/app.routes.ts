@@ -152,6 +152,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'policy-killswitch',
+    loadComponent: () => import('./features/policy-killswitch/policy-killswitch.component').then(m => m.PolicyKillSwitchComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'system-health',
     loadComponent: () => import('./features/system-health/system-health.component').then(m => m.SystemHealthComponent),
     canActivate: [authGuard]

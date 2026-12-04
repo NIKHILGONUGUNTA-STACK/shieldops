@@ -1,5 +1,6 @@
 package com.aegis.gateway.workflow;
 
+import com.aegis.gateway.policycontrol.PolicyKillSwitchService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -40,11 +41,17 @@ public class WorkflowEnforcementFilter extends OncePerRequestFilter {
 
     private final WorkflowStateService workflowStateService;
     private final ObjectMapper objectMapper;
+    private PolicyKillSwitchService policyKillSwitchService;
 
     @Autowired
     public WorkflowEnforcementFilter(WorkflowStateService workflowStateService, ObjectMapper objectMapper) {
         this.workflowStateService = workflowStateService;
         this.objectMapper = objectMapper;
+    }
+
+    @Autowired(required = false)
+    public void setPolicyKillSwitchService(PolicyKillSwitchService policyKillSwitchService) {
+        this.policyKillSwitchService = policyKillSwitchService;
     }
 
     @Override
@@ -79,6 +86,15 @@ public class WorkflowEnforcementFilter extends OncePerRequestFilter {
         WorkflowCheckResult check = workflowStateService.checkCompliance(sessionId, method, rawPath, roles);
 
         if (!check.allowed()) {
+            if (policyKillSwitchService != null && policyKillSwitchService.isShadowMode()) {
+                log.warn("SHADOW_AUDIT_ONLY Kill-Switch active: allowing workflow violation '{}' for session '{}'",
+                    check.targetEndpoint(), sessionId);
+                response.setHeader("X-Aegis-KillSwitch", PolicyKillSwitchService.MODE_SHADOW);
+                workflowStateService.recordStep(sessionId, method, rawPath);
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             log.warn("Workflow Violation Blocked: session '{}' attempted '{}' without prerequisite in {}",
                 sessionId, check.targetEndpoint(), check.missingPrerequisites());
 

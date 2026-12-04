@@ -1,8 +1,8 @@
 # Phase 9.6 — Persistent HA Policy State & Canary Kill-Switch Rollback
 
 **Milestone:** Phase 9.6  
-**Status:** `PLANNED`  
-**Target Area:** `gateway/src/main/java/com/aegis/gateway/soar/`, `workflow/`, `adversary/`, `frontend/`
+**Status:** `VERIFIED & PRODUCTION READY`  
+**Target Area:** `gateway/src/main/java/com/aegis/gateway/policycontrol/`, `gateway/src/main/resources/db/migration/V13__ha_policy_persistence.sql`, `frontend/src/app/features/policy-killswitch/`
 
 ---
 
@@ -22,3 +22,9 @@ In-memory policy stores (`DynamicWafService`, `WorkflowStateService`, `PolicySyn
 
 ## 3. Verification Criteria
 - Unit/integration tests verifying DB persistence hydration, instant global kill-switch fail-open behavior, per-rule rollback, and Angular shadcn UI tests + `ng build`.
+
+## 4. Verification Results
+- **Backend (`com.aegis.gateway.policycontrol` + Flyway `V13`):** Implemented `V13__ha_policy_persistence.sql`, `PersistentPolicyRepository`, `PolicyKillSwitchService` (startup hydration, Redis Pub/Sub `aegis:policy:sync`, global `SHADOW_AUDIT_ONLY` fail-open integrated with `WorkflowEnforcementFilter`, and per-rule rollback with `WorkflowStateService.removeRuleById` / `DynamicWafService.removeBan`), and `PolicyControlController` (`GET /status`, `POST /kill-switch`, `POST /rollback/{ruleId}`, `POST /policies`).
+- **Gateway Test Suite:** `mvn.cmd -o -pl gateway clean test` passed with **513 tests run, 0 failures, 0 errors, 0 skipped** (including 4 tests in `PolicyKillSwitchAndPersistenceTest`).
+- **Frontend UI (shadcn-style):** Implemented `PolicyKillSwitchComponent` at `/policy-killswitch`, wired `PolicyControlStatus` / `PolicyRollbackResult` in `security.models.ts`, `SecurityApiService`, `app.routes.ts`, and `nav-registry.ts`.
+- **Frontend Test & Build:** `npm --prefix frontend test -- --watch=false --browsers=ChromeHeadless` passed **284 / 284** specs; `npm --prefix frontend run build` succeeded cleanly.

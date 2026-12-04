@@ -153,6 +153,14 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Tamper-evident SHA-256 audit ledger verification and dual-key HMAC rotation'
       },
       {
+        id: 'policy-killswitch',
+        label: 'Policy Kill-Switch',
+        path: '/policy-killswitch',
+        icon: 'shield-alert',
+        availability: 'implemented',
+        description: 'HA policy persistence, instant SHADOW_AUDIT_ONLY kill-switch, and canary rollback'
+      },
+      {
         id: 'sensitive-data',
         label: 'Sensitive Data Inventory',
         path: '/sensitive-data',

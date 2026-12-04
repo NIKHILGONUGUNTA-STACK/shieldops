@@ -1789,6 +1789,52 @@ export interface KeyRotationStatus {
   lastRotatedAt: string;
 }
 
+// ============================================================================
+// Phase 9.6 — Persistent HA Policy State & Canary Kill-Switch Models
+// ============================================================================
+
+export interface RuntimePolicyRecord {
+  policyId: string;
+  policyType: string;
+  targetPattern: string;
+  status: string;
+  payloadJson: string;
+  updatedAtIso: string;
+}
+
+export interface PersistentWafRuleRecord {
+  banId: string;
+  ipOrCidr: string;
+  reason: string;
+  incidentId: string;
+  active: boolean;
+  updatedAtIso: string;
+}
+
+export interface PolicyControlStatus {
+  enforcementMode: 'ENFORCING' | 'SHADOW_AUDIT_ONLY';
+  shadowAuditOnly: boolean;
+  updatedBy: string;
+  reason: string;
+  updatedAtIso: string;
+  rollbackCount: number;
+  activeWafBanCount: number;
+  activeWorkflowRuleCount: number;
+  persistedPolicies: RuntimePolicyRecord[];
+  persistedWafBans: PersistentWafRuleRecord[];
+}
+
+export interface PolicyRollbackResult {
+  ruleId: string;
+  status: string;
+  removedFromWorkflow: boolean;
+  revokedFromWaf: boolean;
+  persistedPolicyUpdated: boolean;
+  reason: string;
+  rolledBackAt: string;
+}
+
+
 
 
 

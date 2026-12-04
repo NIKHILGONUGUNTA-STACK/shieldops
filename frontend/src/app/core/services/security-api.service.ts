@@ -108,7 +108,9 @@ import {
   MeshAttestationResult,
   ChainVerificationResult,
   AuditLedgerSummary,
-  KeyRotationStatus
+  KeyRotationStatus,
+  PolicyControlStatus,
+  PolicyRollbackResult
 } from '../models/security.models';
 
 @Injectable({
@@ -1380,6 +1382,27 @@ export class SecurityApiService {
   rotateSigningKey(newSecret: string): Observable<KeyRotationStatus> {
     return this.http.post<KeyRotationStatus>(`${this.baseUrl}/api/v1/security/audit/rotate-key`, { newSecret })
       .pipe(catchError(this.handleError));
+  }
+
+  // --------------------------------------------------------------------------
+  // Phase 9.6 — Persistent HA Policy State & Canary Kill-Switch APIs
+  // --------------------------------------------------------------------------
+
+  getPolicyControlStatus(): Observable<PolicyControlStatus> {
+    return this.http.get<PolicyControlStatus>(`${this.baseUrl}/api/v1/security/policy-control/status`)
+      .pipe(catchError(this.handleError));
+  }
+
+  togglePolicyKillSwitch(shadowAuditOnly: boolean, reason: string): Observable<PolicyControlStatus> {
+    return this.http.post<PolicyControlStatus>(`${this.baseUrl}/api/v1/security/policy-control/kill-switch`, { shadowAuditOnly, reason })
+      .pipe(catchError(this.handleError));
+  }
+
+  rollbackPolicyRule(ruleId: string, reason: string): Observable<PolicyRollbackResult> {
+    return this.http.post<PolicyRollbackResult>(
+      `${this.baseUrl}/api/v1/security/policy-control/rollback/${encodeURIComponent(ruleId)}`,
+      { reason }
+    ).pipe(catchError(this.handleError));
   }
 
   private handleError(error: HttpErrorResponse): Observable<never> {
