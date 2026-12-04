@@ -1,8 +1,8 @@
 # Phase 9.4 — Enforced East-West mTLS & Zero-Trust Service Identity
 
 **Milestone:** Phase 9.4  
-**Status:** `PLANNED`  
-**Target Area:** `infrastructure/helm/aegis/templates/`, `gateway/src/main/java/com/aegis/gateway/security/`
+**Status:** `VERIFIED & PRODUCTION READY`  
+**Target Area:** `infrastructure/helm/aegis/templates/`, `gateway/src/main/java/com/aegis/gateway/security/`, `frontend/src/app/features/zero-trust-mesh/`
 
 ---
 
@@ -22,3 +22,10 @@ Edge OAuth2 JWT validation secures north-south ingress, but in production **east
 
 ## 3. Verification Criteria
 - All Helm/Istio mTLS & `AuthorizationPolicy` manifests validated by `pytest`; Java filter tests pass for valid SPIFFE SAN vs. spoofed/missing cert rejection (`403`).
+
+## 4. Verification Results
+- **Helm / Istio Manifests:** Added `mtls-peer-authentication.yaml` (`PeerAuthentication` `STRICT`), `authorization-policy.yaml` (least-privilege `ALLOW` from `aegis-gateway` SPIFFE principal), and `meshMtls` values in `values.yaml`. `simulation/.venv/Scripts/python.exe -m pytest simulation/tests/test_kubernetes_manifests.py -v` passed **21 / 21** tests.
+- **Backend (`com.aegis.gateway.security`):** Implemented `ZeroTrustMeshFilter` (`X-Forwarded-Client-Cert` / `X-Spiffe-Id` validation, `403` rejection in strict mode) and `ZeroTrustMeshController` (`GET /mtls-status`, `POST /verify-xfcc`).
+- **Gateway Test Suite:** `mvn.cmd -o -pl gateway test` passed with **505 tests run, 0 failures, 0 errors, 1 skipped** (live-Redis integration test skipped without local Redis; `ZeroTrustMeshFilterTest` passed **2 / 2**).
+- **Frontend UI (shadcn-style):** Implemented `ZeroTrustMeshComponent` at `/zero-trust-mesh`, wired `MeshMtlsStatus` / `MeshAttestationResult` in `security.models.ts`, `SecurityApiService`, `app.routes.ts`, and `nav-registry.ts`.
+- **Frontend Test & Build:** `npm --prefix frontend test -- --watch=false --browsers=ChromeHeadless` passed **278 / 278** specs; `npm --prefix frontend run build` succeeded cleanly.

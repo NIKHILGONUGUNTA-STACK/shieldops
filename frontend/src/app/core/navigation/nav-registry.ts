@@ -137,6 +137,14 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Atomic Redis Lua L7 rate limiting, 429 burst shedding, and quota tier policies'
       },
       {
+        id: 'zero-trust-mesh',
+        label: 'Zero-Trust Mesh',
+        path: '/zero-trust-mesh',
+        icon: 'lock',
+        availability: 'implemented',
+        description: 'Istio Strict mTLS PeerAuthentication, SPIFFE workload identity, and XFCC attestation'
+      },
+      {
         id: 'sensitive-data',
         label: 'Sensitive Data Inventory',
         path: '/sensitive-data',

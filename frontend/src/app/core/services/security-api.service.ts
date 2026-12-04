@@ -103,7 +103,9 @@ import {
   ValidationSummary,
   RateLimitPolicy,
   RateLimitDecision,
-  RateLimitMetrics
+  RateLimitMetrics,
+  MeshMtlsStatus,
+  MeshAttestationResult
 } from '../models/security.models';
 
 @Injectable({
@@ -1336,6 +1338,20 @@ export class SecurityApiService {
 
   probeRateLimit(clientIp: string, path: string): Observable<RateLimitDecision> {
     return this.http.post<RateLimitDecision>(`${this.baseUrl}/api/v1/security/ratelimit/probe`, { clientIp, path })
+      .pipe(catchError(this.handleError));
+  }
+
+  // --------------------------------------------------------------------------
+  // Phase 9.4 — East-West mTLS & Zero-Trust Service Identity APIs
+  // --------------------------------------------------------------------------
+
+  getMeshMtlsStatus(): Observable<MeshMtlsStatus> {
+    return this.http.get<MeshMtlsStatus>(`${this.baseUrl}/api/v1/security/mesh/mtls-status`)
+      .pipe(catchError(this.handleError));
+  }
+
+  verifyMeshXfcc(xfcc: string): Observable<MeshAttestationResult> {
+    return this.http.post<MeshAttestationResult>(`${this.baseUrl}/api/v1/security/mesh/verify-xfcc`, { xfcc })
       .pipe(catchError(this.handleError));
   }
 

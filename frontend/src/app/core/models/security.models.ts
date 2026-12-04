@@ -1715,5 +1715,43 @@ export interface RateLimitMetrics {
   recentShedEvents: RateLimitShedEvent[];
 }
 
+// ============================================================================
+// Phase 9.4 — Enforced East-West mTLS & Zero-Trust Service Identity Models
+// ============================================================================
+
+export interface VerifiedMeshPeer {
+  spiffeId: string;
+  trustDomain: string;
+  verifiedCalls: number;
+  lastSeenAt: string;
+}
+
+export interface MeshRejectionEvent {
+  code: string;
+  spiffeId: string;
+  reason: string;
+  timestamp: string;
+}
+
+export interface MeshMtlsStatus {
+  strictMtlsEnabled: boolean;
+  trustDomain: string;
+  allowedSpiffePrefix: string;
+  totalChecked: number;
+  verifiedCount: number;
+  rejectedCount: number;
+  verifiedPeers: VerifiedMeshPeer[];
+  recentRejections: MeshRejectionEvent[];
+  checkedAt: string;
+}
+
+export interface MeshAttestationResult {
+  allowed: boolean;
+  spiffeId: string | null;
+  code: string;
+  reason: string;
+}
+
+
 
 

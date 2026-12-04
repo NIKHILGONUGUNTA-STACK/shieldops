@@ -34,10 +34,10 @@ describe('SidebarComponent', () => {
     expect(sectionTitles).toContain('GOVERNANCE & OPERATIONS');
   });
 
-  it('should render 29 navigation links', () => {
+  it('should render 30 navigation links', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     const navLinks = compiled.querySelectorAll('.nav-item');
-    expect(navLinks.length).toBe(29);
+    expect(navLinks.length).toBe(30);
   });
 
   it('should not display PLANNED badges when all core modules are implemented', () => {

@@ -80,6 +80,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'zero-trust-mesh',
+    loadComponent: () => import('./features/zero-trust-mesh/zero-trust-mesh.component').then(m => m.ZeroTrustMeshComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'sensitive-data',
     loadComponent: () => import('./features/sensitive-data/sensitive-data.component').then(m => m.SensitiveDataComponent),
     canActivate: [authGuard]
