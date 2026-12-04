@@ -147,6 +147,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'audit-chain',
+    loadComponent: () => import('./features/audit-chain/audit-chain-verifier.component').then(m => m.AuditChainVerifierComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'system-health',
     loadComponent: () => import('./features/system-health/system-health.component').then(m => m.SystemHealthComponent),
     canActivate: [authGuard]

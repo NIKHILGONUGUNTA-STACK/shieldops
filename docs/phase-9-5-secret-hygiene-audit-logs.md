@@ -1,8 +1,8 @@
 # Phase 9.5 — Production Secret Rotation, Error Sanitization & Tamper-Evident Audit Logs
 
 **Milestone:** Phase 9.5  
-**Status:** `PLANNED`  
-**Target Area:** `gateway/src/main/java/com/aegis/gateway/audit/`, `services/`, `frontend/`
+**Status:** `VERIFIED & PRODUCTION READY`  
+**Target Area:** `gateway/src/main/java/com/aegis/gateway/audit/`, `gateway/src/main/resources/db/migration/V12__immutable_audit_ledger.sql`, `frontend/src/app/features/audit-chain/`
 
 ---
 
@@ -23,3 +23,9 @@ Production compliance (PCI-DSS v4.0, SOC 2 Type II) requires: (1) zero raw secre
 
 ## 3. Verification Criteria
 - Unit tests proving SHA-256 chain verification passes on valid writes and immediately detects a single-byte row tamper; dual-key rotation tests; PII redaction tests.
+
+## 4. Verification Results
+- **Backend (`com.aegis.gateway.audit` + Flyway `V12`):** Implemented `V12__immutable_audit_ledger.sql`, `AuditLedgerEntry`, `AuditLedgerRepository`, `AuditLedgerService` (SHA-256 hash-chained ledger + `verifyChainIntegrity()` tamper detector), `LogSanitizer` (integrated into `SecurityApiExceptionHandler`), `KeyRotationService` (dual-key HMAC grace window), and `AuditLedgerController` (`GET /ledger`, `POST /verify`, `POST /record`, `GET /rotation-status`, `POST /rotate-key`).
+- **Gateway Test Suite:** `mvn.cmd -o -pl gateway test` passed with **509 tests run, 0 failures, 0 errors, 0 skipped** (including 4 tests in `AuditLedgerAndRotationTest` proving out-of-band SQL tamper detection, PII/secret redaction, and dual-key rotation).
+- **Frontend UI (shadcn-style):** Implemented `AuditChainVerifierComponent` at `/audit-chain`, wired `AuditLedgerSummary` / `ChainVerificationResult` / `KeyRotationStatus` in `security.models.ts`, `SecurityApiService`, `app.routes.ts`, and `nav-registry.ts`.
+- **Frontend Test & Build:** `npm --prefix frontend test -- --watch=false --browsers=ChromeHeadless` passed **281 / 281** specs; `npm --prefix frontend run build` succeeded cleanly.

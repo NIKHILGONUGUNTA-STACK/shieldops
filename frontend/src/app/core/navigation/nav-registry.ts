@@ -145,6 +145,14 @@ export const NAV_SECTIONS: NavSection[] = [
         description: 'Istio Strict mTLS PeerAuthentication, SPIFFE workload identity, and XFCC attestation'
       },
       {
+        id: 'audit-chain',
+        label: 'Audit Chain Verifier',
+        path: '/audit-chain',
+        icon: 'shield-check',
+        availability: 'implemented',
+        description: 'Tamper-evident SHA-256 audit ledger verification and dual-key HMAC rotation'
+      },
+      {
         id: 'sensitive-data',
         label: 'Sensitive Data Inventory',
         path: '/sensitive-data',

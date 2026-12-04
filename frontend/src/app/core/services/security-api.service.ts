@@ -105,7 +105,10 @@ import {
   RateLimitDecision,
   RateLimitMetrics,
   MeshMtlsStatus,
-  MeshAttestationResult
+  MeshAttestationResult,
+  ChainVerificationResult,
+  AuditLedgerSummary,
+  KeyRotationStatus
 } from '../models/security.models';
 
 @Injectable({
@@ -1352,6 +1355,30 @@ export class SecurityApiService {
 
   verifyMeshXfcc(xfcc: string): Observable<MeshAttestationResult> {
     return this.http.post<MeshAttestationResult>(`${this.baseUrl}/api/v1/security/mesh/verify-xfcc`, { xfcc })
+      .pipe(catchError(this.handleError));
+  }
+
+  // --------------------------------------------------------------------------
+  // Phase 9.5 — Tamper-Evident Audit Ledger & Key Rotation APIs
+  // --------------------------------------------------------------------------
+
+  getAuditLedger(): Observable<AuditLedgerSummary> {
+    return this.http.get<AuditLedgerSummary>(`${this.baseUrl}/api/v1/security/audit/ledger`)
+      .pipe(catchError(this.handleError));
+  }
+
+  verifyAuditChain(): Observable<ChainVerificationResult> {
+    return this.http.post<ChainVerificationResult>(`${this.baseUrl}/api/v1/security/audit/verify`, {})
+      .pipe(catchError(this.handleError));
+  }
+
+  getKeyRotationStatus(): Observable<KeyRotationStatus> {
+    return this.http.get<KeyRotationStatus>(`${this.baseUrl}/api/v1/security/audit/rotation-status`)
+      .pipe(catchError(this.handleError));
+  }
+
+  rotateSigningKey(newSecret: string): Observable<KeyRotationStatus> {
+    return this.http.post<KeyRotationStatus>(`${this.baseUrl}/api/v1/security/audit/rotate-key`, { newSecret })
       .pipe(catchError(this.handleError));
   }
 

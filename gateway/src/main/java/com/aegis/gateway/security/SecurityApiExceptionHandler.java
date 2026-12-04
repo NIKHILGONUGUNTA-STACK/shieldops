@@ -1,5 +1,6 @@
 package com.aegis.gateway.security;
 
+import com.aegis.gateway.audit.LogSanitizer;
 import com.aegis.gateway.specs.OpenApiValidationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,8 +44,9 @@ public class SecurityApiExceptionHandler {
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
-        log.warn("Bad request parameter: {}", ex.getMessage());
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        String safeMessage = LogSanitizer.sanitize(ex.getMessage());
+        log.warn("Bad request parameter: {}", safeMessage);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, safeMessage);
         problem.setTitle("Bad Request");
         problem.setType(URI.create("https://aegis.dev/errors/bad-request"));
         problem.setProperty("timestamp", Instant.now());
@@ -87,7 +89,7 @@ public class SecurityApiExceptionHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ProblemDetail handleResponseStatus(ResponseStatusException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatusCode(), ex.getReason());
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatusCode(), LogSanitizer.sanitize(ex.getReason()));
         problem.setTitle(ex.getStatusCode().toString());
         problem.setProperty("timestamp", Instant.now());
         return problem;

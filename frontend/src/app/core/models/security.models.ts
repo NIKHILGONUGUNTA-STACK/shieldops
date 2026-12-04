@@ -1752,6 +1752,44 @@ export interface MeshAttestationResult {
   reason: string;
 }
 
+// ============================================================================
+// Phase 9.5 — Tamper-Evident Audit Ledger & Key Rotation Models
+// ============================================================================
+
+export interface AuditLedgerEntry {
+  id?: number;
+  seqIndex: number;
+  actor: string;
+  action: string;
+  target: string;
+  payloadSummary: string;
+  prevHash: string;
+  entryHash: string;
+  createdAtIso: string;
+}
+
+export interface ChainVerificationResult {
+  status: 'INTACT' | 'TAMPER_DETECTED';
+  verifiedCount: number;
+  totalEntries: number;
+  tamperedSeqIndex: number | null;
+  latestHash: string;
+  message: string;
+  verifiedAt: string;
+}
+
+export interface AuditLedgerSummary {
+  verification: ChainVerificationResult;
+  entries: AuditLedgerEntry[];
+}
+
+export interface KeyRotationStatus {
+  keyVersion: number;
+  graceWindowActive: boolean;
+  lastRotatedAt: string;
+}
+
+
 
 
 
