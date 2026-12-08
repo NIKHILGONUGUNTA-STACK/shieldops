@@ -155,10 +155,10 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
   `,
   styles: [`
     .shadcn-page {
-      background: #F8F9FA;
+      background: var(--bg-canvas);
       min-height: 100%;
       padding: 24px;
-      color: #0F172A;
+      color: var(--text-primary);
       font-weight: 400;
       display: flex;
       flex-direction: column;
@@ -176,12 +176,12 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
       font-size: 1.5rem;
       font-weight: 500;
       letter-spacing: -0.02em;
-      color: #0F172A;
+      color: var(--text-primary);
     }
     .shadcn-subtitle {
       margin: 4px 0 0;
       font-size: 0.875rem;
-      color: #64748B;
+      color: var(--text-secondary);
       font-weight: 400;
     }
     .shadcn-grid-4 {
@@ -195,11 +195,10 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
       gap: 16px;
     }
     .shadcn-card {
-      background: #FFFFFF;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: 8px;
       padding: 18px 20px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
     .shadcn-card-header {
       display: flex;
@@ -212,34 +211,34 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
       margin: 0;
       font-size: 1rem;
       font-weight: 500;
-      color: #0F172A;
+      color: var(--text-primary);
     }
     .shadcn-card-desc {
       margin: 0 0 14px;
       font-size: 0.8125rem;
-      color: #64748B;
+      color: var(--text-secondary);
       line-height: 1.45;
     }
     .shadcn-card-label {
       font-size: 0.8125rem;
-      color: #64748B;
+      color: var(--text-secondary);
       font-weight: 500;
     }
     .shadcn-card-value {
       margin-top: 6px;
       font-size: 1.625rem;
       font-weight: 500;
-      color: #0F172A;
+      color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
     .shadcn-card-hint {
       margin-top: 4px;
       font-size: 0.75rem;
-      color: #94A3B8;
+      color: var(--text-muted);
       word-break: break-all;
     }
-    .shadcn-text-danger { color: #DC2626; }
-    .shadcn-text-success { color: #15803D; }
+    .shadcn-text-danger { color: var(--accent-red); }
+    .shadcn-text-success { color: var(--accent-green); }
     .shadcn-input-row {
       display: flex;
       gap: 8px;
@@ -247,12 +246,12 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
     .shadcn-input {
       width: 100%;
       box-sizing: border-box;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border-input);
       border-radius: 6px;
       padding: 8px 10px;
       font-size: 0.875rem;
-      color: #0F172A;
-      background: #FFFFFF;
+      color: var(--text-primary);
+      background: var(--bg-input);
     }
     .shadcn-btn {
       border-radius: 6px;
@@ -264,13 +263,13 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
       white-space: nowrap;
     }
     .shadcn-btn-primary {
-      background: #0F172A;
-      color: #FFFFFF;
+      background: var(--text-primary);
+      color: var(--text-inverse);
     }
     .shadcn-btn-outline {
-      background: #FFFFFF;
-      border-color: #E2E8F0;
-      color: #0F172A;
+      background: var(--bg-card);
+      border-color: var(--border-default);
+      color: var(--text-primary);
     }
     .shadcn-btn:disabled {
       opacity: 0.6;
@@ -283,30 +282,30 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
       border-radius: 9999px;
       font-size: 0.75rem;
       font-weight: 500;
-      background: #F1F5F9;
-      color: #334155;
-      border: 1px solid #E2E8F0;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
     }
     .shadcn-badge-danger {
-      background: #FEF2F2;
-      color: #B91C1C;
-      border-color: #FECACA;
+      background: var(--accent-red-subtle);
+      color: var(--accent-red);
+      border-color: var(--accent-red-border);
     }
     .shadcn-badge-success {
-      background: #F0FDF4;
-      color: #15803D;
-      border-color: #BBF7D0;
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      border-color: var(--accent-green-border);
     }
     .shadcn-result-box {
       margin-top: 14px;
       padding: 12px;
       border-radius: 6px;
-      border: 1px solid #E2E8F0;
-      background: #F8FAFC;
+      border: 1px solid var(--border-default);
+      background: var(--bg-muted);
     }
     .shadcn-result-box.blocked {
-      border-color: #FECACA;
-      background: #FEF2F2;
+      border-color: var(--accent-red-border);
+      background: var(--accent-red-subtle);
     }
     .shadcn-result-header {
       display: flex;
@@ -317,24 +316,24 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
     .shadcn-code-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.75rem;
-      color: #475569;
+      color: var(--text-secondary);
     }
     .shadcn-result-reason {
       margin: 0;
       font-size: 0.8125rem;
-      color: #1E293B;
+      color: var(--text-primary);
     }
     .shadcn-meta-line {
       margin-top: 6px;
       font-size: 0.75rem;
-      color: #475569;
+      color: var(--text-secondary);
     }
     .shadcn-alert-destructive {
       padding: 10px 14px;
       border-radius: 6px;
-      border: 1px solid #FECACA;
-      background: #FEF2F2;
-      color: #B91C1C;
+      border: 1px solid var(--accent-red-border);
+      background: var(--accent-red-subtle);
+      color: var(--accent-red);
       font-size: 0.875rem;
     }
     .shadcn-table-wrap { overflow-x: auto; }
@@ -346,11 +345,12 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
     .shadcn-table th, .shadcn-table td {
       text-align: left;
       padding: 10px 12px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-subtle);
       font-weight: 400;
+      color: var(--text-primary);
     }
     .shadcn-table th {
-      color: #64748B;
+      color: var(--text-secondary);
       font-weight: 500;
     }
     .shadcn-mono {
@@ -359,7 +359,7 @@ import { MeshAttestationResult, MeshMtlsStatus } from '../../core/models/securit
     }
     .shadcn-empty {
       text-align: center;
-      color: #64748B;
+      color: var(--text-muted);
       padding: 20px;
     }
   `]
@@ -371,7 +371,7 @@ export class ZeroTrustMeshComponent implements OnInit {
   readonly loading = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
-  probeXfcc = 'By=spiffe://cluster.local/ns/aegis/sa/customer-service;URI=spiffe://cluster.local/ns/aegis/sa/aegis-gateway';
+  probeXfcc = '';
   readonly probing = signal<boolean>(false);
   readonly probeResult = signal<MeshAttestationResult | null>(null);
 
