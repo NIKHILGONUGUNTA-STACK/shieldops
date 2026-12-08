@@ -138,4 +138,21 @@ describe('IncidentsListComponent', () => {
     expect(component.selectedSeverity()).toBe('');
     expect(component.hasActiveFilters()).toBeFalse();
   });
+
+  it('should compute triage KPIs and filter incidents by search query', () => {
+    apiSpy.getIncidents.and.returnValue(of(mockPageResponse));
+    fixture = TestBed.createComponent(IncidentsListComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.criticalCount()).toBe(1);
+    expect(component.activeTriageCount()).toBe(1);
+    expect(component.mitigatedCount()).toBe(0);
+
+    component.searchQuery.set('non-existent-entity');
+    expect(component.filteredIncidents().length).toBe(0);
+
+    component.searchQuery.set('cust-uuid-1');
+    expect(component.filteredIncidents().length).toBe(1);
+  });
 });

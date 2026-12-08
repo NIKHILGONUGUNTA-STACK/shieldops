@@ -28,303 +28,247 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
     LoadingSpinnerComponent
   ],
   template: `
-    <div class="soc-page">
-      <!-- Top Navigation & Breadcrumb -->
-      <div class="soc-header">
+    <div class="shadcn-page">
+      <!-- Top Header -->
+      <header class="shadcn-header">
         <div>
-          <div class="breadcrumb">
-            <a routerLink="/incidents" class="back-link">INCIDENT QUEUE</a> / FORENSIC INVESTIGATION
-          </div>
-          <h1 class="page-title">
-            Incident: <span class="mono text-teal">{{ incident()?.incidentFingerprint || incidentId() }}</span>
+          <a routerLink="/incidents" class="shadcn-back-link">← Incident Queue</a>
+          <h1 class="shadcn-title">
+            Incident <span class="shadcn-mono">{{ incident()?.incidentFingerprint || incidentId() }}</span>
           </h1>
-          <p class="page-subtitle">
-            Forensic correlation trail, contributing evidence, advisory policy recommendations, and lifecycle audit history.
+          <p class="shadcn-subtitle">
+            Forensic correlation trail, contributing evidence, SOAR containment actions, and lifecycle audit history.
           </p>
         </div>
 
-        <div class="soc-controls" *ngIf="incident() as inc">
-          <button (click)="openStatusModal()" class="btn btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <div class="shadcn-header-actions" *ngIf="incident() as inc">
+          <button type="button" (click)="openStatusModal()" class="shadcn-btn shadcn-btn-primary">
             Transition Status
           </button>
-          <button (click)="refresh()" class="btn btn-secondary btn-sm" [disabled]="loading()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            Refresh
+          <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" [disabled]="loading()">
+            {{ loading() ? 'Refreshing...' : 'Refresh' }}
           </button>
         </div>
-      </div>
+      </header>
 
-      <!-- Loading State -->
       <app-loading-spinner *ngIf="loading()" message="Loading incident investigation workspace..."></app-loading-spinner>
 
-      <!-- Error State (e.g. 404 Not Found) -->
-      <div *ngIf="error()" class="error-panel soc-card">
-        <div class="error-header">
-          <span class="error-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF4D5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-          </span>
-          <span class="error-title">{{ error()?.title || 'Incident Investigation Error' }}</span>
-        </div>
-        <p class="error-detail">{{ error()?.detail || 'Incident could not be found or access is unauthorized.' }}</p>
-        <div class="mt-3">
-          <a routerLink="/incidents" class="btn btn-secondary btn-sm">← Return to Incident Queue</a>
-        </div>
+      <div *ngIf="error()" class="error-panel shadcn-alert-destructive" role="alert">
+        <div>{{ error()?.detail || 'Incident could not be found or access is unauthorized.' }}</div>
+        <a routerLink="/incidents" class="shadcn-btn shadcn-btn-outline" style="margin-top: 10px;">← Return to Incident Queue</a>
       </div>
 
-      <!-- Main Workspace -->
-      <div *ngIf="!loading() && incident() as inc" class="investigation-grid">
-        <!-- Identity & Summary Banner -->
-        <div class="soc-card identity-card">
-          <div class="identity-header">
-            <div class="identity-tags">
+      <div *ngIf="!loading() && incident() as inc" class="shadcn-stack">
+        <!-- Identity & SOAR Containment Card -->
+        <section class="shadcn-card">
+          <div class="shadcn-identity-top">
+            <div class="shadcn-tags">
               <app-severity-badge [severity]="inc.severity"></app-severity-badge>
               <app-status-badge [status]="inc.status"></app-status-badge>
-              <span class="badge badge-info">{{ inc.threatCategory }}</span>
-              <span class="mono text-muted text-sm">RULE: {{ inc.ruleId }} (v{{ inc.ruleVersion }})</span>
+              <span class="shadcn-badge">{{ inc.threatCategory }}</span>
+              <span class="shadcn-mono shadcn-muted">Rule: {{ inc.ruleId }} (v{{ inc.ruleVersion }})</span>
             </div>
-            <div class="identity-meta text-muted text-sm mono">
-              ID: {{ inc.id }}
+            <span class="shadcn-mono shadcn-muted">ID: {{ inc.id }}</span>
+          </div>
+
+          <p class="shadcn-summary">{{ inc.summary }}</p>
+
+          <div class="shadcn-grid-4">
+            <div class="shadcn-meta-box">
+              <div class="shadcn-meta-label">Target Entity</div>
+              <div class="shadcn-meta-val shadcn-mono">{{ inc.targetEntityType }} : {{ inc.targetEntityValue }}</div>
+            </div>
+            <div class="shadcn-meta-box">
+              <div class="shadcn-meta-label">Correlated Events</div>
+              <div class="shadcn-meta-val shadcn-mono">{{ inc.eventCount | number }} requests</div>
+            </div>
+            <div class="shadcn-meta-box">
+              <div class="shadcn-meta-label">First Detected</div>
+              <div class="shadcn-meta-val shadcn-mono shadcn-muted">{{ formatDateTime(inc.firstDetectedAt) }}</div>
+            </div>
+            <div class="shadcn-meta-box">
+              <div class="shadcn-meta-label">Last Active</div>
+              <div class="shadcn-meta-val shadcn-mono shadcn-muted">{{ formatDateTime(inc.lastEventAt) }}</div>
             </div>
           </div>
 
-          <div class="summary-box">
-            <div class="summary-label">INCIDENT SUMMARY:</div>
-            <div class="summary-text">{{ inc.summary }}</div>
+          <!-- Production SOAR Containment Bar -->
+          <div class="shadcn-soar-bar">
+            <span class="shadcn-label">SOAR Response Actions</span>
+            <div class="shadcn-btn-row">
+              <button
+                *ngIf="isIpEntity()"
+                type="button"
+                class="shadcn-btn shadcn-btn-destructive"
+                (click)="banTargetIp()"
+                [disabled]="soarBusy()"
+              >
+                Ban Target IP
+              </button>
+              <button
+                *ngIf="isSubjectEntity()"
+                type="button"
+                class="shadcn-btn shadcn-btn-destructive"
+                (click)="revokeTargetSubject()"
+                [disabled]="soarBusy()"
+              >
+                Revoke Subject Tokens
+              </button>
+              <button
+                type="button"
+                class="shadcn-btn shadcn-btn-outline"
+                (click)="dispatchSoarTicket()"
+                [disabled]="soarBusy()"
+              >
+                Create SOAR Ticket
+              </button>
+            </div>
           </div>
 
-          <div class="identity-details-grid">
-            <div class="meta-item">
-              <span class="meta-label">TARGET ENTITY:</span>
-              <span class="meta-val mono text-teal">{{ inc.targetEntityType }} : {{ inc.targetEntityValue }}</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">CORRELATED EVENTS:</span>
-              <span class="meta-val mono">{{ inc.eventCount | number }} requests</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">FIRST DETECTED:</span>
-              <span class="meta-val mono text-muted">{{ formatDateTime(inc.firstDetectedAt) }}</span>
-            </div>
-            <div class="meta-item">
-              <span class="meta-label">LAST ACTIVE:</span>
-              <span class="meta-val mono text-muted">{{ formatDateTime(inc.lastEventAt) }}</span>
-            </div>
-          </div>
-        </div>
+          <div *ngIf="soarActionMessage()" class="shadcn-alert-success">{{ soarActionMessage() }}</div>
+          <div *ngIf="soarActionError()" class="shadcn-alert-destructive" style="margin-top: 10px;">{{ soarActionError() }}</div>
+        </section>
 
-        <!-- Two Column Forensics Layout -->
-        <div class="forensics-split">
-          <!-- Left Column: Evidence & Correlation -->
-          <div class="forensics-col">
-            <div class="soc-card section-card">
-              <div class="soc-card-header">
-                <span class="soc-card-title">Contributing Evidence & Rules ({{ evidence().length }})</span>
-                <span class="badge badge-info">HEURISTIC EVALUATION</span>
+        <!-- Two Column Forensics Grid -->
+        <div class="shadcn-grid-2">
+          <!-- Left: Evidence & Policy Decisions -->
+          <div class="shadcn-stack">
+            <section class="shadcn-card">
+              <div class="shadcn-card-header">
+                <h2 class="shadcn-card-title">Contributing Evidence &amp; Rules ({{ evidence().length }})</h2>
+                <span class="shadcn-badge">Forensic Trail</span>
               </div>
 
-              <div *ngIf="evidence().length === 0" class="empty-compact text-muted">
+              <div *ngIf="evidence().length === 0" class="shadcn-empty">
                 No granular evidence entries linked to this incident.
               </div>
 
-              <div *ngFor="let ev of evidence()" class="evidence-block soc-card">
-                <div class="ev-header">
-                  <span class="mono text-teal font-bold">{{ ev.ruleId }} (v{{ ev.ruleVersion }})</span>
-                  <div class="ev-badges">
-                    <span class="confidence-chip mono" [title]="'Empirical Bayesian heuristic confidence score'">
-                      CONFIDENCE: {{ (ev.confidenceScore * 100).toFixed(0) }}%
-                    </span>
+              <div *ngFor="let ev of evidence()" class="shadcn-subcard">
+                <div class="shadcn-subcard-head">
+                  <span class="shadcn-mono">{{ ev.ruleId }} (v{{ ev.ruleVersion }})</span>
+                  <div class="shadcn-tags">
+                    <span class="shadcn-badge">Confidence: {{ (ev.confidenceScore * 100).toFixed(0) }}%</span>
                     <app-severity-badge [severity]="ev.severity"></app-severity-badge>
                   </div>
                 </div>
-
-                <div class="ev-condition">
-                  <span class="ev-label">TRIGGER CONDITION:</span>
-                  <p class="ev-text">{{ ev.triggerCondition }}</p>
+                <p class="shadcn-subcard-text">{{ ev.triggerCondition }}</p>
+                <div class="shadcn-meta-row shadcn-muted">
+                  <span>MITRE ATT&amp;CK: <strong class="shadcn-mono">{{ ev.mitreTechnique || 'Unmapped' }}</strong></span>
+                  <span>Distinct targets: <strong class="shadcn-mono">{{ ev.distinctResourcesCount }}</strong></span>
                 </div>
 
-                <div class="ev-meta-row text-sm">
-                  <span class="text-muted">MITRE ATT&CK:</span>
-                  <span class="mono text-teal">{{ ev.mitreTechnique || 'T1078 (Valid Accounts)' }}</span>
-                  <span class="text-muted" style="margin-left: 12px;">DISTINCT TARGETS:</span>
-                  <span class="mono">{{ ev.distinctResourcesCount }}</span>
-                </div>
-
-                <!-- Contributing Event IDs -->
-                <div *ngIf="ev.contributingEventIds && ev.contributingEventIds.length > 0" class="contributing-events">
-                  <span class="ev-label">CONTRIBUTING TELEMETRY IDS ({{ ev.contributingEventIds.length }}):</span>
-                  <div class="event-id-chips">
+                <div *ngIf="ev.contributingEventIds && ev.contributingEventIds.length > 0" class="shadcn-chip-group">
+                  <div class="shadcn-meta-label">Contributing Telemetry ({{ ev.contributingEventIds.length }})</div>
+                  <div class="shadcn-chips">
                     <a
                       *ngFor="let evtId of ev.contributingEventIds"
                       [routerLink]="['/events']"
                       [queryParams]="{ correlationId: evtId }"
-                      class="event-chip mono"
-                      title="Inspect event in Event Explorer"
+                      class="shadcn-chip shadcn-mono"
                     >
                       {{ truncate(evtId, 16) }} ↗
                     </a>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            <!-- Advisory Policy Recommendations -->
-            <div class="soc-card section-card mt-4">
-              <div class="soc-card-header">
-                <span class="soc-card-title">Advisory Response Policies ({{ policyDecisions().length }})</span>
-                <span class="badge badge-info">NON-BLOCKING</span>
+            <section class="shadcn-card">
+              <div class="shadcn-card-header">
+                <h2 class="shadcn-card-title">Policy Recommendations ({{ policyDecisions().length }})</h2>
+                <span class="shadcn-badge">Policy Engine</span>
               </div>
 
-              <div *ngIf="policyDecisions().length === 0" class="empty-compact text-muted">
+              <div *ngIf="policyDecisions().length === 0" class="shadcn-empty">
                 No active policy decisions generated for this incident.
               </div>
 
-              <div *ngFor="let pol of policyDecisions()" class="policy-card soc-card">
-                <div class="policy-header">
-                  <span class="policy-action mono text-teal">RECOMMENDED: {{ pol.recommendedAction }}</span>
-                  <span class="badge badge-info">LEVEL: {{ pol.enforcementLevel }}</span>
+              <div *ngFor="let pol of policyDecisions()" class="shadcn-subcard">
+                <div class="shadcn-subcard-head">
+                  <span class="shadcn-mono">Recommended: {{ pol.recommendedAction }}</span>
+                  <span class="shadcn-badge">{{ pol.enforcementLevel }}</span>
                 </div>
-                <p class="policy-reason text-sm">{{ pol.reason }}</p>
-                <div class="policy-footer text-muted text-xs mono">
-                  Evaluated at {{ formatDateTime(pol.createdAt) }} • Heuristic Confidence: {{ (pol.confidenceScore * 100).toFixed(0) }}%
+                <p class="shadcn-subcard-text">{{ pol.reason }}</p>
+                <div class="shadcn-muted shadcn-mono" style="font-size: 0.75rem;">
+                  Evaluated {{ formatDateTime(pol.createdAt) }} · Confidence {{ (pol.confidenceScore * 100).toFixed(0) }}%
                 </div>
               </div>
-
-              <div class="advisory-notice">
-                <span class="notice-bullet">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4A6CFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                </span>
-                <span>
-                  <strong>Advisory Invariant:</strong> ShieldOps functions strictly in advisory alert mode.
-                  Automatic blocking, IP blacklisting, or credential invalidation are intentionally bypassed to preserve customer availability.
-                </span>
-              </div>
-            </div>
+            </section>
           </div>
 
-          <!-- Right Column: Status Lifecycle Timeline -->
-          <div class="forensics-col">
-            <div class="soc-card section-card">
-              <div class="soc-card-header">
-                <span class="soc-card-title">Status Lifecycle Audit History</span>
-                <span class="badge badge-info">{{ history().length }} TRANSITIONS</span>
-              </div>
+          <!-- Right: Lifecycle History -->
+          <section class="shadcn-card">
+            <div class="shadcn-card-header">
+              <h2 class="shadcn-card-title">Status Lifecycle Audit History</h2>
+              <span class="shadcn-badge">{{ history().length }} transitions</span>
+            </div>
 
-              <div *ngIf="history().length === 0" class="empty-compact text-muted">
-                Incident remains in initial detection state. No analyst transitions recorded yet.
-              </div>
+            <div *ngIf="history().length === 0" class="shadcn-empty">
+              Incident remains in initial detection state. No analyst transitions recorded yet.
+            </div>
 
-              <div class="history-timeline">
-                <div *ngFor="let item of history(); let last = last" class="timeline-entry">
-                  <div class="timeline-marker"></div>
-                  <div class="timeline-card soc-card">
-                    <div class="timeline-header">
-                      <div class="timeline-transition">
-                        <app-status-badge [status]="item.previousStatus"></app-status-badge>
-                        <span class="transition-arrow">→</span>
-                        <app-status-badge [status]="item.newStatus"></app-status-badge>
-                      </div>
-                      <span class="timeline-time mono text-muted text-xs">
-                        {{ formatDateTime(item.changedAt) }}
-                      </span>
-                    </div>
-
-                    <div class="timeline-actor">
-                      <span class="actor-label">ANALYST:</span>
-                      <span class="mono text-teal">{{ item.changedBy }}</span>
-                    </div>
-
-                    <div class="timeline-reason">
-                      <span class="reason-label">REASON:</span>
-                      <p class="reason-text">{{ item.changeReason }}</p>
-                    </div>
+            <div class="shadcn-timeline">
+              <div *ngFor="let item of history()" class="shadcn-subcard">
+                <div class="shadcn-subcard-head">
+                  <div class="shadcn-tags">
+                    <app-status-badge [status]="item.previousStatus"></app-status-badge>
+                    <span class="shadcn-muted">→</span>
+                    <app-status-badge [status]="item.newStatus"></app-status-badge>
                   </div>
+                  <span class="shadcn-mono shadcn-muted">{{ formatDateTime(item.changedAt) }}</span>
                 </div>
+                <div class="shadcn-meta-row">
+                  <span>Analyst: <span class="shadcn-mono">{{ item.changedBy }}</span></span>
+                </div>
+                <p class="shadcn-subcard-text" style="margin-top: 6px;">{{ item.changeReason }}</p>
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
 
-      <!-- Status Transition Modal Dialog -->
-      <div *ngIf="showStatusModal()" class="modal-backdrop">
-        <div class="modal-dialog soc-card">
-          <div class="modal-header">
-            <h3 class="modal-title">Transition Incident Status</h3>
-            <button (click)="closeStatusModal()" class="modal-close" [disabled]="transitioning()" aria-label="Close">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-            </button>
+      <!-- Status Transition Modal -->
+      <div *ngIf="showStatusModal()" class="shadcn-modal-backdrop" (click)="closeStatusModal()">
+        <div class="shadcn-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+          <div class="shadcn-card-header">
+            <h2 class="shadcn-card-title">Transition Incident Status</h2>
+            <button type="button" class="shadcn-btn shadcn-btn-outline" (click)="closeStatusModal()">Close</button>
           </div>
 
-          <div class="modal-body">
-            <div class="current-state-strip">
-              <span class="text-muted">Current Status:</span>
-              <app-status-badge [status]="incident()?.status || 'OPEN'"></app-status-badge>
-            </div>
-
-            <!-- Terminal Reopening Warning -->
-            <div *ngIf="isTerminalStatus() && !auth.isSecurityAdmin()" class="alert-box warning">
-              <span class="alert-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF7A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-              </span>
-              <div>
-                <strong>Restricted Action:</strong> Reopening a terminal incident (RESOLVED or FALSE_POSITIVE) requires
-                <span class="mono">SECURITY_ADMIN</span> authorization.
-              </div>
-            </div>
-
-            <div class="form-group mt-3">
-              <label for="targetStatusSelect" class="form-label">TARGET STATUS:</label>
-              <select
-                id="targetStatusSelect"
-                [(ngModel)]="selectedTargetStatus"
-                class="form-select w-100"
-                [disabled]="transitioning() || (isTerminalStatus() && !auth.isSecurityAdmin())"
-              >
-                <option value="">Select target status...</option>
-                <option *ngFor="let opt of allowedTargetStatuses()" [value]="opt">
-                  {{ opt }}
-                </option>
-              </select>
-            </div>
-
-            <div class="form-group mt-3">
-              <label for="transitionReasonInput" class="form-label">
-                ANALYST AUDIT REASON (Mandatory, 5–512 chars):
-              </label>
-              <textarea
-                id="transitionReasonInput"
-                [(ngModel)]="transitionReason"
-                rows="4"
-                class="form-input w-100"
-                placeholder="Detail forensic findings, customer contact logs, or triage verification rationale..."
-                [disabled]="transitioning() || (isTerminalStatus() && !auth.isSecurityAdmin())"
-              ></textarea>
-              <div class="char-counter text-xs" [class.text-danger]="transitionReason.length > 0 && transitionReason.length < 5">
-                {{ transitionReason.length }} / 512 characters (minimum 5 required)
-              </div>
-            </div>
-
-            <!-- Modal Error Display -->
-            <div *ngIf="modalError()" class="alert-box error mt-3">
-              <span class="alert-icon">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF4D5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-              </span>
-              <div>{{ modalError() }}</div>
-            </div>
+          <div class="shadcn-form-group">
+            <label for="targetStatusSelect" class="shadcn-label">Target Status</label>
+            <select id="targetStatusSelect" [(ngModel)]="selectedTargetStatus" class="shadcn-input">
+              <option value="" disabled>Select next lifecycle state...</option>
+              <option *ngFor="let st of allowedTargetStatuses()" [value]="st">{{ st }}</option>
+            </select>
           </div>
 
-          <div class="modal-footer">
-            <button (click)="closeStatusModal()" class="btn btn-secondary" [disabled]="transitioning()">
+          <div class="shadcn-form-group">
+            <label for="transitionReasonInput" class="shadcn-label">Audit Reason (5–512 characters)</label>
+            <textarea
+              id="transitionReasonInput"
+              rows="3"
+              class="shadcn-input"
+              [(ngModel)]="transitionReason"
+              placeholder="Document investigation findings or containment justification..."
+            ></textarea>
+          </div>
+
+          <div *ngIf="modalError()" class="shadcn-alert-destructive" style="margin-bottom: 12px;">
+            {{ modalError() }}
+          </div>
+
+          <div class="shadcn-btn-row" style="justify-content: flex-end;">
+            <button type="button" class="shadcn-btn shadcn-btn-outline" (click)="closeStatusModal()" [disabled]="transitioning()">
               Cancel
             </button>
             <button
+              type="button"
+              class="shadcn-btn shadcn-btn-primary"
               (click)="submitStatusTransition()"
-              class="btn btn-primary"
               [disabled]="!canSubmitTransition() || transitioning()"
             >
-              <span *ngIf="transitioning()">Applying...</span>
-              <span *ngIf="!transitioning()">Confirm Status Transition</span>
+              {{ transitioning() ? 'Updating...' : 'Confirm Transition' }}
             </button>
           </div>
         </div>
@@ -332,375 +276,291 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
     </div>
   `,
   styles: [`
-    .soc-page {
-      padding: var(--space-6);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
-    }
-    .soc-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
-    }
-    .breadcrumb {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: var(--space-1);
-    }
-    .back-link {
-      color: var(--accent-teal);
-      text-decoration: none;
-    }
-    .page-title {
-      font-size: 22px;
-      font-weight: 700;
+    .shadcn-page {
+      background: var(--bg-canvas);
+      min-height: 100%;
+      padding: 24px;
       color: var(--text-primary);
-      margin-bottom: var(--space-1);
-    }
-    .page-subtitle {
-      font-size: 13px;
-      color: var(--text-secondary);
-    }
-    .soc-controls {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-    }
-    .investigation-grid {
+      font-weight: 400;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: 20px;
     }
-    .identity-card {
-      background: var(--bg-card);
-      padding: var(--space-5);
-      border-left: 4px solid var(--accent-teal);
-    }
-    .identity-header {
+    .shadcn-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: var(--space-4);
+      align-items: flex-start;
+      gap: 16px;
       flex-wrap: wrap;
-      gap: var(--space-3);
     }
-    .identity-tags {
+    .shadcn-header-actions {
       display: flex;
-      align-items: center;
-      gap: var(--space-2);
+      gap: 8px;
       flex-wrap: wrap;
     }
-    .summary-box {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      padding: var(--space-3) var(--space-4);
-      margin-bottom: var(--space-4);
-    }
-    .summary-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
+    .shadcn-back-link {
+      display: inline-block;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      text-decoration: none;
       margin-bottom: 4px;
     }
-    .summary-text {
-      font-size: 13px;
+    .shadcn-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .shadcn-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+    .shadcn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .shadcn-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .shadcn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+    .shadcn-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .shadcn-subcard {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .shadcn-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .shadcn-card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .shadcn-identity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .shadcn-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shadcn-summary {
+      margin: 0 0 14px;
+      font-size: 0.9375rem;
       color: var(--text-primary);
       line-height: 1.5;
     }
-    .identity-details-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: var(--space-4);
-      padding-top: var(--space-2);
+    .shadcn-meta-box {
+      background: var(--bg-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 10px 12px;
     }
-    .meta-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .meta-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-    .meta-val {
-      font-size: 13px;
+    .shadcn-meta-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
       font-weight: 500;
-    }
-    .forensics-split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-5);
-    }
-    @media (max-width: 1024px) {
-      .forensics-split {
-        grid-template-columns: 1fr;
-      }
-    }
-    .forensics-col {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-4);
-    }
-    .section-card {
-      padding: var(--space-4);
-    }
-    .evidence-block {
-      background: var(--bg-surface);
-      padding: var(--space-4);
-      margin-bottom: var(--space-3);
-      border-left: 3px solid var(--accent-teal);
-    }
-    .ev-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-2);
-      flex-wrap: wrap;
-      gap: var(--space-2);
-    }
-    .ev-badges {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-    }
-    .confidence-chip {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: var(--radius-sm);
-      background: rgba(20, 184, 166, 0.1);
-      color: var(--accent-teal);
-      border: 1px solid var(--accent-teal-border);
-      font-weight: 700;
-    }
-    .ev-condition {
-      margin-bottom: var(--space-2);
-    }
-    .ev-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-      display: block;
-      margin-bottom: 2px;
-    }
-    .ev-text {
-      font-size: 13px;
-      color: var(--text-primary);
-    }
-    .contributing-events {
-      margin-top: var(--space-3);
-      padding-top: var(--space-2);
-      border-top: 1px solid var(--border-subtle);
-    }
-    .event-id-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .event-chip {
-      font-size: 11px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      color: var(--text-secondary);
-      padding: 2px 8px;
-      border-radius: var(--radius-sm);
-      text-decoration: none;
-      transition: all 0.15s ease-in-out;
-    }
-    .event-chip:hover {
-      border-color: var(--accent-teal);
-      color: var(--accent-teal);
-    }
-    .policy-card {
-      background: var(--bg-surface);
-      padding: var(--space-3) var(--space-4);
-      margin-bottom: var(--space-3);
-      border-left: 3px solid var(--accent-teal);
-    }
-    .policy-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-1);
-    }
-    .advisory-notice {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-2);
-      padding: var(--space-3);
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: var(--space-3);
-    }
-    .notice-bullet {
-      color: var(--status-investigating);
-      font-weight: 700;
-    }
-    .history-timeline {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
-      padding: var(--space-2) 0;
-      position: relative;
-    }
-    .timeline-entry {
-      display: flex;
-      gap: var(--space-3);
-    }
-    .timeline-card {
-      flex: 1;
-      background: var(--bg-surface);
-      padding: var(--space-3);
-    }
-    .timeline-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: var(--space-2);
-    }
-    .timeline-transition {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .transition-arrow {
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .timeline-actor {
-      font-size: 12px;
       margin-bottom: 4px;
     }
-    .actor-label, .reason-label {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-      margin-right: 6px;
+    .shadcn-meta-val {
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      word-break: break-all;
     }
-    .reason-text {
-      font-size: 13px;
+    .shadcn-soar-bar {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .shadcn-subcard-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .shadcn-subcard-text {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--text-primary);
+      line-height: 1.45;
+    }
+    .shadcn-meta-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+    }
+    .shadcn-chip-group {
+      margin-top: 10px;
+    }
+    .shadcn-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .shadcn-chip {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .shadcn-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shadcn-form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .shadcn-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .shadcn-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      font-family: inherit;
+    }
+    .shadcn-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shadcn-btn {
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .shadcn-btn-primary {
+      background: var(--text-primary);
+      color: var(--text-inverse);
+    }
+    .shadcn-btn-destructive {
+      background: var(--accent-red);
+      color: #FFFFFF;
+    }
+    .shadcn-btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border-default);
       color: var(--text-primary);
     }
-    /* Modal Styles */
-    .modal-backdrop {
+    .shadcn-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .shadcn-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+    .shadcn-alert-destructive {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-red-border);
+      background: var(--accent-red-subtle);
+      color: var(--accent-red);
+      font-size: 0.875rem;
+    }
+    .shadcn-alert-success {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-green-border);
+      background: var(--accent-green-subtle);
+      color: var(--accent-green);
+      font-size: 0.875rem;
+    }
+    .shadcn-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+    }
+    .shadcn-muted {
+      color: var(--text-muted);
+    }
+    .shadcn-empty {
+      padding: 16px 0;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+    .shadcn-modal-backdrop {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(9, 13, 22, 0.85);
-      backdrop-filter: blur(4px);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1000;
-      padding: var(--space-4);
+      padding: 16px;
     }
-    .modal-dialog {
-      width: 100%;
-      max-width: 520px;
+    .shadcn-modal {
       background: var(--bg-card);
-      border: 1px solid var(--border-default);
-      box-shadow: var(--shadow-lg);
-      padding: var(--space-5);
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: var(--space-3);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-    .modal-close {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 16px;
-      cursor: pointer;
-    }
-    .modal-body {
-      padding: var(--space-4) 0;
-    }
-    .current-state-strip {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-size: 13px;
-      padding-bottom: var(--space-2);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .form-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      letter-spacing: 0.05em;
-    }
-    .w-100 {
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 20px;
       width: 100%;
+      max-width: 480px;
     }
-    .char-counter {
-      color: var(--text-muted);
-      text-align: right;
-    }
-    .text-danger {
-      color: var(--sev-critical);
-    }
-    .alert-box {
-      display: flex;
-      align-items: flex-start;
-      gap: var(--space-2);
-      padding: var(--space-3);
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-    }
-    .alert-box.warning {
-      background: var(--status-open-bg);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: var(--status-open);
-    }
-    .alert-box.error {
-      background: var(--sev-critical-bg);
-      border: 1px solid var(--sev-critical-border);
-      color: var(--sev-critical);
-    }
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--space-3);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-subtle);
-    }
-    .empty-compact {
-      font-size: 12px;
-      padding: var(--space-4) 0;
-      text-align: center;
-    }
-    .mt-4 { margin-top: var(--space-4); }
   `]
 })
 export class IncidentDetailComponent implements OnInit {
@@ -717,10 +577,13 @@ export class IncidentDetailComponent implements OnInit {
   readonly history = signal<IncidentStatusHistoryResponse[]>([]);
   readonly policyDecisions = signal<PolicyDecisionResponse[]>([]);
 
-  // Modal State
   readonly showStatusModal = signal<boolean>(false);
   readonly transitioning = signal<boolean>(false);
   readonly modalError = signal<string | null>(null);
+
+  readonly soarBusy = signal<boolean>(false);
+  readonly soarActionMessage = signal<string | null>(null);
+  readonly soarActionError = signal<string | null>(null);
 
   selectedTargetStatus = '';
   transitionReason = '';
@@ -742,12 +605,10 @@ export class IncidentDetailComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
 
-    // Fetch primary incident record
     this.api.getIncidentById(id).subscribe({
       next: (inc) => {
         this.incident.set(inc);
         this.loading.set(false);
-        // Parallel load forensic auxiliary data
         this.loadEvidence(id);
         this.loadHistory(id);
         this.loadPolicyDecisions(id);
@@ -784,7 +645,88 @@ export class IncidentDetailComponent implements OnInit {
     this.loadIncidentWorkspace();
   }
 
-  // Allowed transitions matching backend state machine
+  isIpEntity(): boolean {
+    const type = (this.incident()?.targetEntityType || '').toUpperCase();
+    return type === 'IP' || type === 'SOURCE_IP' || type === 'CLIENT_IP';
+  }
+
+  isSubjectEntity(): boolean {
+    const type = (this.incident()?.targetEntityType || '').toUpperCase();
+    return type === 'CUSTOMER' || type === 'USER' || type === 'SUBJECT';
+  }
+
+  banTargetIp(): void {
+    const inc = this.incident();
+    if (!inc) return;
+    this.soarBusy.set(true);
+    this.soarActionMessage.set(null);
+    this.soarActionError.set(null);
+
+    this.api.addWafBan({
+      ipOrCidr: inc.targetEntityValue,
+      reason: `Incident ${inc.id}: ${inc.ruleId}`,
+      incidentId: inc.id,
+      ttlHours: 24
+    }).subscribe({
+      next: (rule) => {
+        this.soarBusy.set(false);
+        this.soarActionMessage.set(`Dynamic WAF ban ${rule.id} applied for ${rule.ipOrCidr}.`);
+      },
+      error: (err: ProblemDetail) => {
+        this.soarBusy.set(false);
+        this.soarActionError.set(err?.detail || 'Failed to apply WAF IP ban.');
+      }
+    });
+  }
+
+  revokeTargetSubject(): void {
+    const inc = this.incident();
+    if (!inc) return;
+    this.soarBusy.set(true);
+    this.soarActionMessage.set(null);
+    this.soarActionError.set(null);
+
+    this.api.revokeSubject({
+      subject: inc.targetEntityValue,
+      reason: `Incident ${inc.id}: ${inc.ruleId}`,
+      retentionHours: 24
+    }).subscribe({
+      next: () => {
+        this.soarBusy.set(false);
+        this.soarActionMessage.set(`All active tokens revoked for subject ${inc.targetEntityValue}.`);
+      },
+      error: (err: ProblemDetail) => {
+        this.soarBusy.set(false);
+        this.soarActionError.set(err?.detail || 'Failed to revoke subject tokens.');
+      }
+    });
+  }
+
+  dispatchSoarTicket(): void {
+    const inc = this.incident();
+    if (!inc) return;
+    this.soarBusy.set(true);
+    this.soarActionMessage.set(null);
+    this.soarActionError.set(null);
+
+    this.api.createSoarTicket({
+      incidentId: inc.id,
+      externalSystem: 'JIRA',
+      title: `[${inc.severity}] ${inc.ruleId} on ${inc.targetEntityValue}`,
+      severity: inc.severity,
+      assignee: 'soc-triage'
+    }).subscribe({
+      next: (ticket) => {
+        this.soarBusy.set(false);
+        this.soarActionMessage.set(`Dispatched SOAR ticket ${ticket.externalTicketId} (${ticket.status}).`);
+      },
+      error: (err: ProblemDetail) => {
+        this.soarBusy.set(false);
+        this.soarActionError.set(err?.detail || 'Failed to create SOAR ticket.');
+      }
+    });
+  }
+
   readonly allowedTargetStatuses = computed(() => {
     const current = this.incident()?.status;
     if (!current) return [];
@@ -798,7 +740,7 @@ export class IncidentDetailComponent implements OnInit {
         return ['INVESTIGATING', 'RESOLVED', 'FALSE_POSITIVE'];
       case 'RESOLVED':
       case 'FALSE_POSITIVE':
-        return ['INVESTIGATING']; // Reopening requires SECURITY_ADMIN
+        return ['INVESTIGATING'];
       default:
         return [];
     }
@@ -827,7 +769,6 @@ export class IncidentDetailComponent implements OnInit {
     const len = this.transitionReason.trim().length;
     if (len < 5 || len > 512) return false;
 
-    // Check terminal reopen privilege
     if (this.isTerminalStatus() && !this.auth.isSecurityAdmin()) {
       return false;
     }
@@ -850,7 +791,6 @@ export class IncidentDetailComponent implements OnInit {
         this.incident.set(updatedInc);
         this.transitioning.set(false);
         this.showStatusModal.set(false);
-        // Refresh audit history
         this.loadHistory(id);
       },
       error: (err: ProblemDetail) => {

@@ -84,7 +84,10 @@ describe('IncidentDetailComponent', () => {
       'getIncidentEvidence',
       'getIncidentHistory',
       'getIncidentPolicyDecisions',
-      'updateIncidentStatus'
+      'updateIncidentStatus',
+      'addWafBan',
+      'revokeSubject',
+      'createSoarTicket'
     ]);
 
     authSpy = jasmine.createSpyObj('AuthService', ['isSecurityAdmin', 'isSecurityAnalyst', 'isAuthenticated']);
@@ -232,5 +235,41 @@ describe('IncidentDetailComponent', () => {
     });
     expect(component.incident()?.status).toBe('INVESTIGATING');
     expect(component.showStatusModal()).toBeFalse();
+  });
+
+  it('should dispatch SOAR ticket and revoke subject tokens from incident detail', () => {
+    apiSpy.getIncidentById.and.returnValue(of(mockIncident));
+    apiSpy.getIncidentEvidence.and.returnValue(of([]));
+    apiSpy.getIncidentHistory.and.returnValue(of([]));
+    apiSpy.getIncidentPolicyDecisions.and.returnValue(of([]));
+    apiSpy.revokeSubject.and.returnValue(of(void 0));
+    apiSpy.createSoarTicket.and.returnValue(of({
+      id: 'TCK-1',
+      incidentId: 'inc-123',
+      externalSystem: 'JIRA',
+      externalTicketId: 'SEC-999',
+      title: '[HIGH] RULE-BOLA-01 on cust-uuid-456',
+      severity: 'HIGH',
+      status: 'OPEN',
+      assignee: 'soc-triage',
+      createdAt: '2026-10-27T08:15:00Z',
+      updatedAt: '2026-10-27T08:15:00Z'
+    }));
+
+    fixture = TestBed.createComponent(IncidentDetailComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.revokeTargetSubject();
+    expect(apiSpy.revokeSubject).toHaveBeenCalledWith({
+      subject: 'cust-uuid-456',
+      reason: 'Incident inc-123: RULE-BOLA-01',
+      retentionHours: 24
+    });
+    expect(component.soarActionMessage()).toContain('cust-uuid-456');
+
+    component.dispatchSoarTicket();
+    expect(apiSpy.createSoarTicket).toHaveBeenCalled();
+    expect(component.soarActionMessage()).toContain('SEC-999');
   });
 });

@@ -1,5 +1,6 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { SecurityApiService } from '../../../core/services/security-api.service';
 import {
@@ -20,6 +21,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
   standalone: true,
   imports: [
     CommonModule,
+    FormsModule,
     RouterLink,
     SeverityBadgeComponent,
     StatusBadgeComponent,
@@ -27,37 +29,62 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     EmptyStateComponent
   ],
   template: `
-    <div class="soc-page">
+    <div class="shadcn-page">
       <!-- Header -->
-      <div class="soc-header">
+      <header class="shadcn-header">
         <div>
-          <div class="breadcrumb">INCIDENT RESPONSE / ACTIVE TRIAGE</div>
-          <h1 class="page-title">Correlated Incident Queue</h1>
-          <p class="page-subtitle">
-            Server-side correlated intrusion campaigns requiring analyst investigation, mitigation, and audit lifecycle management.
+          <h1 class="shadcn-title">Correlated Incident Queue</h1>
+          <p class="shadcn-subtitle">
+            Server-side correlated intrusion campaigns requiring analyst triage, SOAR containment, and lifecycle audit.
           </p>
         </div>
+        <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" [disabled]="loading()">
+          {{ loading() ? 'Refreshing...' : 'Refresh Queue' }}
+        </button>
+      </header>
 
-        <div class="soc-controls">
-          <button (click)="refresh()" class="btn btn-secondary btn-sm" [disabled]="loading()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-            Refresh Queue
-          </button>
+      <!-- KPI Triage Strip -->
+      <section class="shadcn-grid-4" aria-label="Incident Queue Metrics">
+        <div class="shadcn-card">
+          <div class="shadcn-card-label">Total Incidents</div>
+          <div class="shadcn-card-value">{{ pageData()?.totalElements ?? 0 }}</div>
+          <div class="shadcn-card-hint">Matching current server filters</div>
         </div>
-      </div>
+        <div class="shadcn-card">
+          <div class="shadcn-card-label">Critical Severity</div>
+          <div class="shadcn-card-value shadcn-text-danger">{{ criticalCount() }}</div>
+          <div class="shadcn-card-hint">In current page</div>
+        </div>
+        <div class="shadcn-card">
+          <div class="shadcn-card-label">Open / Investigating</div>
+          <div class="shadcn-card-value">{{ activeTriageCount() }}</div>
+          <div class="shadcn-card-hint">Awaiting analyst containment</div>
+        </div>
+        <div class="shadcn-card">
+          <div class="shadcn-card-label">Contained / Resolved</div>
+          <div class="shadcn-card-value shadcn-text-success">{{ mitigatedCount() }}</div>
+          <div class="shadcn-card-hint">Mitigated campaigns</div>
+        </div>
+      </section>
 
-      <!-- Filter Controls Strip -->
-      <div class="soc-card filter-card">
-        <div class="filter-grid">
-          <!-- Status Filter -->
-          <div class="filter-group">
-            <label for="statusFilter" class="filter-label">STATUS</label>
-            <select
-              id="statusFilter"
-              [value]="selectedStatus()"
-              (change)="onStatusChange($event)"
-              class="form-select"
-            >
+      <!-- Filter & Search Card -->
+      <section class="shadcn-card">
+        <div class="shadcn-filter-grid">
+          <div class="shadcn-form-group shadcn-search-col">
+            <label for="incidentSearchInput" class="shadcn-label">Search</label>
+            <input
+              id="incidentSearchInput"
+              type="text"
+              class="shadcn-input"
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+              placeholder="Filter by target IP/customer, rule ID, or summary..."
+            />
+          </div>
+
+          <div class="shadcn-form-group">
+            <label for="statusFilter" class="shadcn-label">Status</label>
+            <select id="statusFilter" [value]="selectedStatus()" (change)="onStatusChange($event)" class="shadcn-input">
               <option value="">All Statuses</option>
               <option value="OPEN">Open</option>
               <option value="INVESTIGATING">Investigating</option>
@@ -67,15 +94,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             </select>
           </div>
 
-          <!-- Severity Filter -->
-          <div class="filter-group">
-            <label for="severityFilter" class="filter-label">SEVERITY</label>
-            <select
-              id="severityFilter"
-              [value]="selectedSeverity()"
-              (change)="onSeverityChange($event)"
-              class="form-select"
-            >
+          <div class="shadcn-form-group">
+            <label for="severityFilter" class="shadcn-label">Severity</label>
+            <select id="severityFilter" [value]="selectedSeverity()" (change)="onSeverityChange($event)" class="shadcn-input">
               <option value="">All Severities</option>
               <option value="CRITICAL">Critical</option>
               <option value="HIGH">High</option>
@@ -85,15 +106,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             </select>
           </div>
 
-          <!-- Threat Category Filter -->
-          <div class="filter-group">
-            <label for="categoryFilter" class="filter-label">THREAT CATEGORY</label>
-            <select
-              id="categoryFilter"
-              [value]="selectedCategory()"
-              (change)="onCategoryChange($event)"
-              class="form-select"
-            >
+          <div class="shadcn-form-group">
+            <label for="categoryFilter" class="shadcn-label">Threat Category</label>
+            <select id="categoryFilter" [value]="selectedCategory()" (change)="onCategoryChange($event)" class="shadcn-input">
               <option value="">All Categories</option>
               <option value="COMPLEX_INTRUSION">Complex Intrusion</option>
               <option value="CREDENTIAL_ACCESS">Credential Access</option>
@@ -108,15 +123,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             </select>
           </div>
 
-          <!-- Sort Field -->
-          <div class="filter-group">
-            <label for="sortBySelect" class="filter-label">SORT BY</label>
-            <select
-              id="sortBySelect"
-              [value]="selectedSortBy()"
-              (change)="onSortByChange($event)"
-              class="form-select"
-            >
+          <div class="shadcn-form-group">
+            <label for="sortBySelect" class="shadcn-label">Sort By</label>
+            <select id="sortBySelect" [value]="selectedSortBy()" (change)="onSortByChange($event)" class="shadcn-input">
               <option value="lastEventAt">Last Event Detected</option>
               <option value="createdAt">First Created</option>
               <option value="severity">Severity</option>
@@ -124,60 +133,40 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             </select>
           </div>
 
-          <!-- Sort Direction -->
-          <div class="filter-group">
-            <label for="sortDirSelect" class="filter-label">DIRECTION</label>
-            <select
-              id="sortDirSelect"
-              [value]="selectedSortDirection()"
-              (change)="onSortDirectionChange($event)"
-              class="form-select"
-            >
-              <option value="DESC">Descending (Newest / Highest)</option>
-              <option value="ASC">Ascending (Oldest / Lowest)</option>
+          <div class="shadcn-form-group">
+            <label for="sortDirSelect" class="shadcn-label">Direction</label>
+            <select id="sortDirSelect" [value]="selectedSortDirection()" (change)="onSortDirectionChange($event)" class="shadcn-input">
+              <option value="DESC">Descending</option>
+              <option value="ASC">Ascending</option>
             </select>
           </div>
 
-          <!-- Reset Button -->
-          <div class="filter-group reset-group">
-            <label class="filter-label">&nbsp;</label>
-            <button (click)="resetFilters()" class="btn btn-secondary btn-sm" [disabled]="!hasActiveFilters()">
+          <div class="shadcn-form-group shadcn-reset-col">
+            <button type="button" (click)="resetFilters()" class="shadcn-btn shadcn-btn-outline" [disabled]="!hasActiveFilters()">
               Reset Filters
             </button>
           </div>
         </div>
+      </section>
+
+      <!-- Loading -->
+      <app-loading-spinner *ngIf="loading()" message="Loading correlated incidents..."></app-loading-spinner>
+
+      <!-- Error -->
+      <div *ngIf="error()" class="error-panel shadcn-alert-destructive" role="alert">
+        <div>{{ error()?.detail || 'Failed to load Incident Queue.' }}</div>
+        <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" style="margin-top: 8px;">Retry</button>
       </div>
 
-      <!-- Loading State -->
-      <app-loading-spinner *ngIf="loading()" message="Querying PostgreSQL incident repository..."></app-loading-spinner>
-
-      <!-- Error State -->
-      <div *ngIf="error()" class="error-panel soc-card">
-        <div class="error-header">
-          <span class="error-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF4D5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <!-- Queue Table Card -->
+      <section *ngIf="!loading() && pageData() as data" class="shadcn-card">
+        <div class="shadcn-meta-bar">
+          <span class="shadcn-mono shadcn-muted">
+            Showing {{ filteredIncidents().length }} of {{ data.totalElements || 0 }} incidents (Page {{ (data.page || 0) + 1 }} of {{ data.totalPages || 1 }})
           </span>
-          <span class="error-title">Failed to load Incident Queue</span>
-        </div>
-        <p class="error-detail">{{ error()?.detail || 'An unexpected error occurred while communicating with the server.' }}</p>
-        <button (click)="refresh()" class="btn btn-secondary btn-sm mt-3">Retry Request</button>
-      </div>
-
-      <!-- Incidents Data Table -->
-      <div *ngIf="!loading() && pageData() as data" class="soc-card queue-table-card">
-        <div class="queue-meta-bar">
-          <span class="queue-count mono">
-            Showing {{ (data.incidents || data.content || []).length }} of {{ data.totalElements || 0 }} incidents (Page {{ (data.page || 0) + 1 }} of {{ data.totalPages || 1 }})
-          </span>
-
-          <div class="page-size-selector">
-            <label for="pageSizeSelect" class="text-muted" style="font-size: 11px;">PAGE SIZE:</label>
-            <select
-              id="pageSizeSelect"
-              [value]="selectedPageSize()"
-              (change)="onPageSizeChange($event)"
-              class="form-select form-select-sm mono"
-            >
+          <div class="shadcn-page-size">
+            <label for="pageSizeSelect" class="shadcn-muted" style="font-size: 0.75rem;">Rows per page</label>
+            <select id="pageSizeSelect" [value]="selectedPageSize()" (change)="onPageSizeChange($event)" class="shadcn-input shadcn-select-compact">
               <option [value]="10">10</option>
               <option [value]="20">20</option>
               <option [value]="50">50</option>
@@ -186,16 +175,14 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           </div>
         </div>
 
-        <!-- Empty State -->
         <app-empty-state
-          *ngIf="(data.incidents || data.content || []).length === 0"
+          *ngIf="filteredIncidents().length === 0"
           title="No Incidents Match Filters"
-          message="No security incidents match the selected status, severity, or category filters."
+          message="No security incidents match the selected status, severity, category, or search filters."
         ></app-empty-state>
 
-        <!-- Table View -->
-        <div *ngIf="(data.incidents || data.content || []).length > 0" class="soc-table-container">
-          <table class="soc-table">
+        <div *ngIf="filteredIncidents().length > 0" class="shadcn-table-wrap">
+          <table class="shadcn-table">
             <thead>
               <tr>
                 <th>Severity</th>
@@ -211,20 +198,18 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let inc of (data.incidents || data.content || [])">
+              <tr *ngFor="let inc of filteredIncidents()">
                 <td><app-severity-badge [severity]="inc.severity"></app-severity-badge></td>
                 <td><app-status-badge [status]="inc.status"></app-status-badge></td>
-                <td class="mono text-teal">{{ inc.ruleId }}</td>
-                <td><span class="badge badge-info">{{ inc.threatCategory }}</span></td>
-                <td class="mono text-secondary" [title]="inc.targetEntityValue">
-                  {{ truncate(inc.targetEntityValue, 24) }}
-                </td>
-                <td class="mono">{{ inc.eventCount }}</td>
-                <td class="mono text-muted">{{ formatDateTime(inc.firstDetectedAt) }}</td>
-                <td class="mono text-muted">{{ formatDateTime(inc.lastEventAt) }}</td>
-                <td class="incident-summary" [title]="inc.summary">{{ inc.summary }}</td>
+                <td class="shadcn-mono">{{ inc.ruleId }}</td>
+                <td><span class="shadcn-badge">{{ inc.threatCategory }}</span></td>
+                <td class="shadcn-mono" [title]="inc.targetEntityValue">{{ truncate(inc.targetEntityValue, 24) }}</td>
+                <td class="shadcn-mono">{{ inc.eventCount }}</td>
+                <td class="shadcn-mono shadcn-muted">{{ formatDateTime(inc.firstDetectedAt) }}</td>
+                <td class="shadcn-mono shadcn-muted">{{ formatDateTime(inc.lastEventAt) }}</td>
+                <td class="shadcn-summary-cell" [title]="inc.summary">{{ inc.summary }}</td>
                 <td>
-                  <a [routerLink]="['/incidents', inc.id]" class="btn btn-primary btn-sm">
+                  <a [routerLink]="['/incidents', inc.id]" class="shadcn-btn shadcn-btn-primary shadcn-link-btn">
                     Investigate →
                   </a>
                 </td>
@@ -233,157 +218,219 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           </table>
         </div>
 
-        <!-- Pagination Bar -->
-        <div *ngIf="data.totalPages > 1" class="pagination-bar">
-          <button
-            (click)="goToPage(data.page - 1)"
-            [disabled]="data.first"
-            class="btn btn-secondary btn-sm"
-          >
+        <div *ngIf="data.totalPages > 1" class="shadcn-pagination">
+          <button type="button" (click)="goToPage(data.page - 1)" [disabled]="data.first" class="shadcn-btn shadcn-btn-outline">
             ← Previous
           </button>
-
-          <span class="page-indicator mono">
-            Page {{ data.page + 1 }} / {{ data.totalPages }}
-          </span>
-
-          <button
-            (click)="goToPage(data.page + 1)"
-            [disabled]="data.last"
-            class="btn btn-secondary btn-sm"
-          >
+          <span class="shadcn-mono shadcn-muted">Page {{ data.page + 1 }} / {{ data.totalPages }}</span>
+          <button type="button" (click)="goToPage(data.page + 1)" [disabled]="data.last" class="shadcn-btn shadcn-btn-outline">
             Next →
           </button>
         </div>
-      </div>
+      </section>
     </div>
   `,
   styles: [`
-    .soc-page {
-      padding: var(--space-6);
+    .shadcn-page {
+      background: var(--bg-canvas);
+      min-height: 100%;
+      padding: 24px;
+      color: var(--text-primary);
+      font-weight: 400;
       display: flex;
       flex-direction: column;
-      gap: var(--space-5);
+      gap: 20px;
     }
-    .soc-header {
+    .shadcn-header {
       display: flex;
-      align-items: flex-start;
       justify-content: space-between;
-      gap: var(--space-4);
+      align-items: flex-start;
+      gap: 16px;
       flex-wrap: wrap;
     }
-    .breadcrumb {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--accent-teal);
-      margin-bottom: var(--space-1);
-    }
-    .page-title {
-      font-size: 22px;
-      font-weight: 700;
+    .shadcn-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
       color: var(--text-primary);
-      margin-bottom: var(--space-1);
     }
-    .page-subtitle {
-      font-size: 13px;
+    .shadcn-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.875rem;
       color: var(--text-secondary);
-      max-width: 700px;
+      font-weight: 400;
     }
-    .soc-controls {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
-    }
-    .filter-card {
-      padding: var(--space-4);
-      background: var(--bg-card);
-    }
-    .filter-grid {
+    .shadcn-grid-4 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: var(--space-3);
-      align-items: flex-end;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
     }
-    .filter-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+    .shadcn-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 18px 20px;
     }
-    .filter-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
+    .shadcn-card-label {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .shadcn-card-value {
+      margin-top: 6px;
+      font-size: 1.625rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .shadcn-card-hint {
+      margin-top: 4px;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
-    .reset-group {
-      justify-content: flex-end;
+    .shadcn-text-danger { color: var(--accent-red); }
+    .shadcn-text-success { color: var(--accent-green); }
+    .shadcn-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
     }
-    .queue-table-card {
+    .shadcn-search-col {
+      grid-column: span 2;
+    }
+    .shadcn-form-group {
       display: flex;
       flex-direction: column;
-      gap: var(--space-4);
-      padding: var(--space-4);
-    }
-    .queue-meta-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: var(--space-2);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .queue-count {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .page-size-selector {
-      display: flex;
-      align-items: center;
       gap: 6px;
     }
-    .form-select-sm {
-      padding: 2px 6px;
-      font-size: 11px;
+    .shadcn-reset-col {
+      justify-content: flex-end;
     }
-    .incident-summary {
+    .shadcn-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .shadcn-input {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid var(--border-input);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+      background: var(--bg-input);
+      font-family: inherit;
+    }
+    .shadcn-select-compact {
+      width: auto;
+      padding: 4px 8px;
+      font-size: 0.8125rem;
+    }
+    .shadcn-btn {
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .shadcn-link-btn {
+      padding: 6px 10px;
+      font-size: 0.8125rem;
+    }
+    .shadcn-btn-primary {
+      background: var(--text-primary);
+      color: var(--text-inverse);
+    }
+    .shadcn-btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border-default);
+      color: var(--text-primary);
+    }
+    .shadcn-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .shadcn-meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .shadcn-page-size {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shadcn-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+    .shadcn-alert-destructive {
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-red-border);
+      background: var(--accent-red-subtle);
+      color: var(--accent-red);
+      font-size: 0.875rem;
+    }
+    .shadcn-table-wrap { overflow-x: auto; }
+    .shadcn-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+    .shadcn-table th, .shadcn-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 400;
+      color: var(--text-primary);
+      vertical-align: middle;
+    }
+    .shadcn-table th {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .shadcn-summary-cell {
       max-width: 280px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12px;
     }
-    .pagination-bar {
+    .shadcn-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+    }
+    .shadcn-muted {
+      color: var(--text-muted);
+    }
+    .shadcn-pagination {
       display: flex;
+      justify-content: flex-end;
       align-items: center;
-      justify-content: center;
-      gap: var(--space-4);
-      padding-top: var(--space-3);
-      border-top: 1px solid var(--border-subtle);
+      gap: 12px;
+      margin-top: 14px;
     }
-    .page-indicator {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-    .error-panel {
-      border-color: var(--sev-critical-border);
-      background: var(--sev-critical-bg);
-      color: var(--sev-critical);
-      padding: var(--space-4);
-    }
-    .error-header {
-      display: flex;
-      align-items: center;
-      gap: var(--space-2);
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: var(--space-2);
-    }
-    .error-detail {
-      font-size: 13px;
-      color: var(--text-primary);
-    }
-    .mt-3 {
-      margin-top: var(--space-3);
+    @media (max-width: 768px) {
+      .shadcn-search-col { grid-column: span 1; }
     }
   `]
 })
@@ -403,9 +450,34 @@ export class IncidentsListComponent implements OnInit {
   readonly selectedCategory = signal<string>('');
   readonly selectedSortBy = signal<string>('lastEventAt');
   readonly selectedSortDirection = signal<'DESC' | 'ASC'>('DESC');
+  readonly searchQuery = signal<string>('');
+
+  readonly filteredIncidents = computed<IncidentResponse[]>(() => {
+    const list = this.pageData()?.incidents || this.pageData()?.content || [];
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return list;
+    return list.filter(inc =>
+      (inc.targetEntityValue || '').toLowerCase().includes(q) ||
+      (inc.ruleId || '').toLowerCase().includes(q) ||
+      (inc.summary || '').toLowerCase().includes(q) ||
+      (inc.threatCategory || '').toLowerCase().includes(q) ||
+      (inc.id || '').toLowerCase().includes(q)
+    );
+  });
+
+  readonly criticalCount = computed(() =>
+    this.filteredIncidents().filter(i => i.severity === 'CRITICAL').length
+  );
+
+  readonly activeTriageCount = computed(() =>
+    this.filteredIncidents().filter(i => i.status === 'OPEN' || i.status === 'INVESTIGATING').length
+  );
+
+  readonly mitigatedCount = computed(() =>
+    this.filteredIncidents().filter(i => i.status === 'CONTAINED' || i.status === 'RESOLVED').length
+  );
 
   ngOnInit(): void {
-    // Sync filters from URL query parameters
     this.route.queryParams.subscribe(params => {
       if (params['page'] !== undefined) this.currentPage.set(parseInt(params['page'], 10) || 0);
       if (params['size'] !== undefined) this.selectedPageSize.set(parseInt(params['size'], 10) || 20);
@@ -521,6 +593,7 @@ export class IncidentsListComponent implements OnInit {
   }
 
   resetFilters(): void {
+    this.searchQuery.set('');
     this.selectedStatus.set('');
     this.selectedSeverity.set('');
     this.selectedCategory.set('');
@@ -532,6 +605,7 @@ export class IncidentsListComponent implements OnInit {
 
   hasActiveFilters(): boolean {
     return !!(
+      this.searchQuery().trim() ||
       this.selectedStatus() ||
       this.selectedSeverity() ||
       this.selectedCategory() ||
