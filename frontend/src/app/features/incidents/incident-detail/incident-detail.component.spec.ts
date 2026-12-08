@@ -260,16 +260,30 @@ describe('IncidentDetailComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.revokeTargetSubject();
+    component.openSoarModal('REVOKE_SUBJECT');
+    expect(component.pendingSoarAction()).toBe('REVOKE_SUBJECT');
+    component.confirmSoarAction();
     expect(apiSpy.revokeSubject).toHaveBeenCalledWith({
       subject: 'cust-uuid-456',
       reason: 'Incident inc-123: RULE-BOLA-01',
       retentionHours: 24
     });
+    expect(component.pendingSoarAction()).toBeNull();
     expect(component.soarActionMessage()).toContain('cust-uuid-456');
 
-    component.dispatchSoarTicket();
-    expect(apiSpy.createSoarTicket).toHaveBeenCalled();
+    component.openSoarModal('CREATE_TICKET');
+    expect(component.pendingSoarAction()).toBe('CREATE_TICKET');
+    component.ticketSystem = 'SERVICENOW';
+    component.ticketAssignee = 'tier2-analyst';
+    component.confirmSoarAction();
+    expect(apiSpy.createSoarTicket).toHaveBeenCalledWith({
+      incidentId: 'inc-123',
+      externalSystem: 'SERVICENOW',
+      title: '[HIGH] RULE-BOLA-01 on cust-uuid-456',
+      severity: 'HIGH',
+      assignee: 'tier2-analyst'
+    });
+    expect(component.pendingSoarAction()).toBeNull();
     expect(component.soarActionMessage()).toContain('SEC-999');
   });
 });

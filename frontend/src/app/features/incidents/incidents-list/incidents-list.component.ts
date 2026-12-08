@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
@@ -38,9 +38,19 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             Server-side correlated intrusion campaigns requiring analyst triage, SOAR containment, and lifecycle audit.
           </p>
         </div>
-        <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" [disabled]="loading()">
-          {{ loading() ? 'Refreshing...' : 'Refresh Queue' }}
-        </button>
+        <div class="shadcn-header-actions">
+          <button
+            type="button"
+            (click)="toggleAutoRefresh()"
+            class="shadcn-btn shadcn-btn-outline"
+            [class.shadcn-btn-active]="autoRefresh()"
+          >
+            {{ autoRefresh() ? 'Auto-refresh: ON (30s)' : 'Auto-refresh: OFF' }}
+          </button>
+          <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" [disabled]="loading()">
+            {{ loading() ? 'Refreshing...' : 'Refresh Queue' }}
+          </button>
+        </div>
       </header>
 
       <!-- KPI Triage Strip -->
@@ -53,17 +63,17 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
         <div class="shadcn-card">
           <div class="shadcn-card-label">Critical Severity</div>
           <div class="shadcn-card-value shadcn-text-danger">{{ criticalCount() }}</div>
-          <div class="shadcn-card-hint">In current page</div>
+          <div class="shadcn-card-hint">On page {{ currentPage() + 1 }}</div>
         </div>
         <div class="shadcn-card">
           <div class="shadcn-card-label">Open / Investigating</div>
           <div class="shadcn-card-value">{{ activeTriageCount() }}</div>
-          <div class="shadcn-card-hint">Awaiting analyst containment</div>
+          <div class="shadcn-card-hint">On page {{ currentPage() + 1 }}</div>
         </div>
         <div class="shadcn-card">
           <div class="shadcn-card-label">Contained / Resolved</div>
           <div class="shadcn-card-value shadcn-text-success">{{ mitigatedCount() }}</div>
-          <div class="shadcn-card-hint">Mitigated campaigns</div>
+          <div class="shadcn-card-hint">On page {{ currentPage() + 1 }}</div>
         </div>
       </section>
 
@@ -71,7 +81,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       <section class="shadcn-card">
         <div class="shadcn-filter-grid">
           <div class="shadcn-form-group shadcn-search-col">
-            <label for="incidentSearchInput" class="shadcn-label">Search</label>
+            <label for="incidentSearchInput" class="shadcn-label">Search Current Page</label>
             <input
               id="incidentSearchInput"
               type="text"
@@ -247,6 +257,15 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       align-items: flex-start;
       gap: 16px;
       flex-wrap: wrap;
+    }
+    .shadcn-header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shadcn-btn-active {
+      border-color: var(--text-primary);
+      background: var(--bg-muted);
     }
     .shadcn-title {
       margin: 0;
@@ -434,10 +453,13 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     }
   `]
 })
-export class IncidentsListComponent implements OnInit {
+export class IncidentsListComponent implements OnInit, OnDestroy {
   private readonly api = inject(SecurityApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  readonly autoRefresh = signal<boolean>(false);
+  private refreshTimerId: ReturnType<typeof setInterval> | null = null;
 
   readonly loading = signal<boolean>(true);
   readonly error = signal<ProblemDetail | null>(null);
@@ -616,6 +638,29 @@ export class IncidentsListComponent implements OnInit {
 
   refresh(): void {
     this.loadIncidents();
+  }
+
+  toggleAutoRefresh(): void {
+    const next = !this.autoRefresh();
+    this.autoRefresh.set(next);
+    if (this.refreshTimerId !== null) {
+      clearInterval(this.refreshTimerId);
+      this.refreshTimerId = null;
+    }
+    if (next) {
+      this.refreshTimerId = setInterval(() => {
+        if (!this.loading()) {
+          this.loadIncidents();
+        }
+      }, 30000);
+    }
+  }
+
+  ngOnDestroy(): void {
+    if (this.refreshTimerId !== null) {
+      clearInterval(this.refreshTimerId);
+      this.refreshTimerId = null;
+    }
   }
 
   formatDateTime(isoString: string): string {

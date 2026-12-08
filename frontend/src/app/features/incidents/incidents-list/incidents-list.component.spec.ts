@@ -154,5 +154,11 @@ describe('IncidentsListComponent', () => {
 
     component.searchQuery.set('cust-uuid-1');
     expect(component.filteredIncidents().length).toBe(1);
+
+    expect(component.autoRefresh()).toBeFalse();
+    component.toggleAutoRefresh();
+    expect(component.autoRefresh()).toBeTrue();
+    component.toggleAutoRefresh();
+    expect(component.autoRefresh()).toBeFalse();
   });
 });

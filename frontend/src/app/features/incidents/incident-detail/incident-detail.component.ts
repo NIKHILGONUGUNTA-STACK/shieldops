@@ -100,7 +100,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                 *ngIf="isIpEntity()"
                 type="button"
                 class="shadcn-btn shadcn-btn-destructive"
-                (click)="banTargetIp()"
+                (click)="openSoarModal('BAN_IP')"
                 [disabled]="soarBusy()"
               >
                 Ban Target IP
@@ -109,7 +109,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                 *ngIf="isSubjectEntity()"
                 type="button"
                 class="shadcn-btn shadcn-btn-destructive"
-                (click)="revokeTargetSubject()"
+                (click)="openSoarModal('REVOKE_SUBJECT')"
                 [disabled]="soarBusy()"
               >
                 Revoke Subject Tokens
@@ -117,7 +117,7 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
               <button
                 type="button"
                 class="shadcn-btn shadcn-btn-outline"
-                (click)="dispatchSoarTicket()"
+                (click)="openSoarModal('CREATE_TICKET')"
                 [disabled]="soarBusy()"
               >
                 Create SOAR Ticket
@@ -227,6 +227,76 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
               </div>
             </div>
           </section>
+        </div>
+      </div>
+
+      <!-- SOAR Confirmation & Ticket Modal -->
+      <div *ngIf="pendingSoarAction() as action" class="shadcn-modal-backdrop" (click)="closeSoarModal()">
+        <div class="shadcn-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+          <div class="shadcn-card-header">
+            <h2 class="shadcn-card-title">
+              {{
+                action === 'BAN_IP'
+                  ? 'Confirm Dynamic WAF IP Ban'
+                  : action === 'REVOKE_SUBJECT'
+                    ? 'Confirm Subject Token Revocation'
+                    : 'Create SOAR Escalation Ticket'
+              }}
+            </h2>
+            <button type="button" class="shadcn-btn shadcn-btn-outline" (click)="closeSoarModal()" [disabled]="soarBusy()">Close</button>
+          </div>
+
+          <ng-container *ngIf="action === 'BAN_IP' || action === 'REVOKE_SUBJECT'">
+            <div class="shadcn-form-group">
+              <label class="shadcn-label">Target Entity</label>
+              <div class="shadcn-meta-val shadcn-mono">{{ incident()?.targetEntityType }} : {{ incident()?.targetEntityValue }}</div>
+            </div>
+            <div class="shadcn-form-group">
+              <label for="soarDurationInput" class="shadcn-label">
+                {{ action === 'BAN_IP' ? 'Ban TTL (Hours)' : 'Revocation Retention (Hours)' }}
+              </label>
+              <input id="soarDurationInput" type="number" min="1" max="720" class="shadcn-input" [(ngModel)]="soarDurationHours" />
+            </div>
+            <div class="shadcn-form-group">
+              <label for="soarReasonInput" class="shadcn-label">Containment Reason</label>
+              <textarea id="soarReasonInput" rows="3" class="shadcn-input" [(ngModel)]="soarReason"></textarea>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="action === 'CREATE_TICKET'">
+            <div class="shadcn-form-group">
+              <label for="ticketSystemSelect" class="shadcn-label">External System</label>
+              <select id="ticketSystemSelect" [(ngModel)]="ticketSystem" class="shadcn-input">
+                <option value="JIRA">Jira</option>
+                <option value="SERVICENOW">ServiceNow</option>
+                <option value="PAGERDUTY">PagerDuty</option>
+                <option value="SLACK">Slack</option>
+              </select>
+            </div>
+            <div class="shadcn-form-group">
+              <label for="ticketTitleInput" class="shadcn-label">Ticket Title</label>
+              <input id="ticketTitleInput" type="text" class="shadcn-input" [(ngModel)]="ticketTitle" />
+            </div>
+            <div class="shadcn-form-group">
+              <label for="ticketAssigneeInput" class="shadcn-label">Assignee (optional)</label>
+              <input id="ticketAssigneeInput" type="text" class="shadcn-input" [(ngModel)]="ticketAssignee" placeholder="e.g. soc-oncall or analyst username" />
+            </div>
+          </ng-container>
+
+          <div class="shadcn-btn-row" style="justify-content: flex-end;">
+            <button type="button" class="shadcn-btn shadcn-btn-outline" (click)="closeSoarModal()" [disabled]="soarBusy()">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="shadcn-btn"
+              [ngClass]="action === 'CREATE_TICKET' ? 'shadcn-btn-primary' : 'shadcn-btn-destructive'"
+              (click)="confirmSoarAction()"
+              [disabled]="!canConfirmSoarAction() || soarBusy()"
+            >
+              {{ soarBusy() ? 'Executing...' : (action === 'CREATE_TICKET' ? 'Dispatch Ticket' : 'Confirm Action') }}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -587,9 +657,15 @@ export class IncidentDetailComponent implements OnInit {
   readonly soarBusy = signal<boolean>(false);
   readonly soarActionMessage = signal<string | null>(null);
   readonly soarActionError = signal<string | null>(null);
+  readonly pendingSoarAction = signal<'BAN_IP' | 'REVOKE_SUBJECT' | 'CREATE_TICKET' | null>(null);
 
   selectedTargetStatus = '';
   transitionReason = '';
+  soarReason = '';
+  soarDurationHours = 24;
+  ticketSystem: 'JIRA' | 'SERVICENOW' | 'PAGERDUTY' | 'SLACK' = 'JIRA';
+  ticketTitle = '';
+  ticketAssignee = '';
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
@@ -658,6 +734,45 @@ export class IncidentDetailComponent implements OnInit {
     return type === 'CUSTOMER' || type === 'USER' || type === 'SUBJECT';
   }
 
+  openSoarModal(action: 'BAN_IP' | 'REVOKE_SUBJECT' | 'CREATE_TICKET'): void {
+    const inc = this.incident();
+    if (!inc) return;
+    this.soarActionError.set(null);
+    this.soarReason = `Incident ${inc.id}: ${inc.ruleId}`;
+    this.soarDurationHours = 24;
+    this.ticketSystem = 'JIRA';
+    this.ticketTitle = `[${inc.severity}] ${inc.ruleId} on ${inc.targetEntityValue}`;
+    this.ticketAssignee = '';
+    this.pendingSoarAction.set(action);
+  }
+
+  closeSoarModal(): void {
+    if (!this.soarBusy()) {
+      this.pendingSoarAction.set(null);
+    }
+  }
+
+  canConfirmSoarAction(): boolean {
+    const action = this.pendingSoarAction();
+    if (!action) return false;
+    if (action === 'CREATE_TICKET') {
+      return this.ticketTitle.trim().length > 0;
+    }
+    return this.soarReason.trim().length > 0 && this.soarDurationHours >= 1;
+  }
+
+  confirmSoarAction(): void {
+    const action = this.pendingSoarAction();
+    if (!action || !this.canConfirmSoarAction()) return;
+    if (action === 'BAN_IP') {
+      this.banTargetIp();
+    } else if (action === 'REVOKE_SUBJECT') {
+      this.revokeTargetSubject();
+    } else {
+      this.dispatchSoarTicket();
+    }
+  }
+
   banTargetIp(): void {
     const inc = this.incident();
     if (!inc) return;
@@ -667,16 +782,18 @@ export class IncidentDetailComponent implements OnInit {
 
     this.api.addWafBan({
       ipOrCidr: inc.targetEntityValue,
-      reason: `Incident ${inc.id}: ${inc.ruleId}`,
+      reason: this.soarReason.trim() || `Incident ${inc.id}: ${inc.ruleId}`,
       incidentId: inc.id,
-      ttlHours: 24
+      ttlHours: this.soarDurationHours || 24
     }).subscribe({
       next: (rule) => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionMessage.set(`Dynamic WAF ban ${rule.id} applied for ${rule.ipOrCidr}.`);
       },
       error: (err: ProblemDetail) => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionError.set(err?.detail || 'Failed to apply WAF IP ban.');
       }
     });
@@ -691,15 +808,17 @@ export class IncidentDetailComponent implements OnInit {
 
     this.api.revokeSubject({
       subject: inc.targetEntityValue,
-      reason: `Incident ${inc.id}: ${inc.ruleId}`,
-      retentionHours: 24
+      reason: this.soarReason.trim() || `Incident ${inc.id}: ${inc.ruleId}`,
+      retentionHours: this.soarDurationHours || 24
     }).subscribe({
       next: () => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionMessage.set(`All active tokens revoked for subject ${inc.targetEntityValue}.`);
       },
       error: (err: ProblemDetail) => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionError.set(err?.detail || 'Failed to revoke subject tokens.');
       }
     });
@@ -712,19 +831,22 @@ export class IncidentDetailComponent implements OnInit {
     this.soarActionMessage.set(null);
     this.soarActionError.set(null);
 
+    const assignee = this.ticketAssignee.trim();
     this.api.createSoarTicket({
       incidentId: inc.id,
-      externalSystem: 'JIRA',
-      title: `[${inc.severity}] ${inc.ruleId} on ${inc.targetEntityValue}`,
+      externalSystem: this.ticketSystem,
+      title: this.ticketTitle.trim() || `[${inc.severity}] ${inc.ruleId} on ${inc.targetEntityValue}`,
       severity: inc.severity,
-      assignee: 'soc-triage'
+      ...(assignee ? { assignee } : {})
     }).subscribe({
       next: (ticket) => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionMessage.set(`Dispatched SOAR ticket ${ticket.externalTicketId} (${ticket.status}).`);
       },
       error: (err: ProblemDetail) => {
         this.soarBusy.set(false);
+        this.pendingSoarAction.set(null);
         this.soarActionError.set(err?.detail || 'Failed to create SOAR ticket.');
       }
     });
