@@ -1,4 +1,11 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    password: ${DB_PASSWORD}
+
 aegis:
+  account-service:
+    base-url: ${ACCOUNT_SERVICE_URL}
   security:
     enforce-internal-trust: true
     internal-secret: ${AEGIS_INTERNAL_SECRET}

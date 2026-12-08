@@ -6,6 +6,7 @@ import { TenantService } from '../../core/services/tenant.service';
 import { WebhookService } from '../../core/services/webhook.service';
 import { Tenant, TenantPageResponse, TenantUsageResponse } from '../../core/models/tenant.model';
 import { WebhookSubscription, WebhookDispatchResult } from '../../core/models/webhook.model';
+import { environment } from '../../../environments/environment';
 
 describe('SettingsComponent', () => {
   let component: SettingsComponent;
@@ -146,7 +147,7 @@ describe('SettingsComponent', () => {
 
   it('should display Keycloak realm and S256 PKCE method', () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.textContent).toContain('aegis-dev');
+    expect(compiled.textContent).toContain(environment.keycloak.realm);
     expect(compiled.textContent).toContain('S256 (SHA-256)');
   });
 
