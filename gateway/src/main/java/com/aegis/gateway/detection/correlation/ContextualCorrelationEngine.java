@@ -117,34 +117,45 @@ public class ContextualCorrelationEngine {
                 );
                 repository.saveEvidence(linkedEvidence);
 
-                // Record audit trail in incident status history
-                IncidentStatusHistory history = new IncidentStatusHistory(
-                    UUID.randomUUID(),
-                    activeIncident.id(),
-                    activeIncident.status().name(),
-                    activeIncident.status().name(),
-                    "CORRELATION_ENGINE",
-                    now,
-                    corrResult.rationale()
-                );
-                repository.saveStatusHistory(history);
+                // Record audit trail only when correlation escalates severity or threat category
+                boolean escalated = !Objects.equals(activeIncident.severity(), corrResult.escalatedSeverity())
+                    || !Objects.equals(activeIncident.threatCategory(), corrResult.updatedThreatCategory());
+                if (escalated) {
+                    IncidentStatusHistory history = new IncidentStatusHistory(
+                        UUID.randomUUID(),
+                        activeIncident.id(),
+                        activeIncident.status().name(),
+                        activeIncident.status().name(),
+                        "CORRELATION_ENGINE",
+                        now,
+                        corrResult.rationale()
+                    );
+                    repository.saveStatusHistory(history);
+                }
 
-                // Refresh advisory policy decision
+                // Refresh advisory policy decision only if not already present for (policyRule, recommendedAction)
                 String policyRule = corrResult.policyRule() != null ? corrResult.policyRule() :
                     (activeIncident.ruleId().contains("BOLA") ? "CORRELATED_BOLA_CAMPAIGN_POLICY" : "CORRELATED_CAMPAIGN_POLICY");
+                String recommendedAction = "LOG_ALERT";
 
-                PolicyDecision decision = new PolicyDecision(
-                    UUID.randomUUID(),
-                    activeIncident.id(),
-                    policyRule,
-                    "LOG_ALERT",
-                    "ADVISORY",
-                    now,
-                    now.plusSeconds(3600),
-                    corrResult.rationale(),
-                    now
-                );
-                repository.savePolicyDecision(decision);
+                boolean alreadyRecommended = repository.findPolicyDecisionsByIncidentId(activeIncident.id()).stream()
+                    .anyMatch(existing -> Objects.equals(existing.policyRule(), policyRule)
+                        && Objects.equals(existing.recommendedAction(), recommendedAction));
+
+                if (!alreadyRecommended) {
+                    PolicyDecision decision = new PolicyDecision(
+                        UUID.randomUUID(),
+                        activeIncident.id(),
+                        policyRule,
+                        recommendedAction,
+                        "ADVISORY",
+                        now,
+                        now.plusSeconds(3600),
+                        corrResult.rationale(),
+                        now
+                    );
+                    repository.savePolicyDecision(decision);
+                }
 
                 if (meterRegistry != null) {
                     meterRegistry.counter("aegis.detection.incidents.correlated").increment();

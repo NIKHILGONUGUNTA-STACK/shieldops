@@ -188,9 +188,12 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
                   <span class="shadcn-mono">Recommended: {{ pol.recommendedAction }}</span>
                   <span class="shadcn-badge">{{ pol.enforcementLevel }}</span>
                 </div>
-                <p class="shadcn-subcard-text">{{ pol.reason }}</p>
+                <div *ngIf="pol.policyRule" class="shadcn-muted shadcn-mono" style="font-size: 0.75rem; margin-bottom: 4px;">
+                  Rule: {{ pol.policyRule }}
+                </div>
+                <p *ngIf="pol.rationale || pol.reason" class="shadcn-subcard-text">{{ pol.rationale || pol.reason }}</p>
                 <div class="shadcn-muted shadcn-mono" style="font-size: 0.75rem;">
-                  Evaluated {{ formatDateTime(pol.createdAt) }} · Confidence {{ (pol.confidenceScore * 100).toFixed(0) }}%
+                  Evaluated {{ formatDateTime(pol.decidedAt || pol.createdAt) }}<ng-container *ngIf="pol.confidenceScore !== undefined && pol.confidenceScore !== null"> · Confidence {{ (pol.confidenceScore * 100).toFixed(0) }}%</ng-container>
                 </div>
               </div>
             </section>

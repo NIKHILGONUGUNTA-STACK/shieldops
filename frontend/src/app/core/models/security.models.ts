@@ -105,12 +105,16 @@ export interface IncidentStatusUpdateRequest {
 export interface PolicyDecisionResponse {
   id: string;
   incidentId: string;
-  targetEntityType: string;
-  targetEntityValue: string;
+  policyRule?: string;
+  targetEntityType?: string;
+  targetEntityValue?: string;
   recommendedAction: string;
   enforcementLevel: string;
-  reason: string;
-  confidenceScore: number;
+  rationale?: string;
+  reason?: string;
+  confidenceScore?: number;
+  decidedAt?: string;
+  expiresAt?: string | null;
   createdAt: string;
 }
 

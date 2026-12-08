@@ -16,7 +16,11 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -121,8 +125,9 @@ public class SecurityIncidentController {
         incidentRepository.findById(incidentId)
             .orElseThrow(() -> new ResourceNotFoundException("Incident not found with ID: " + incidentId));
 
-        List<IncidentStatusHistoryResponse> history = incidentRepository.findStatusHistoryByIncidentId(incidentId)
+        List<IncidentStatusHistoryResponse> rawHistory = incidentRepository.findStatusHistoryByIncidentId(incidentId)
             .stream().map(IncidentStatusHistoryResponse::from).toList();
+        List<IncidentStatusHistoryResponse> history = deduplicateCorrelationNoise(rawHistory);
         return ResponseEntity.ok(history);
     }
 
@@ -133,9 +138,31 @@ public class SecurityIncidentController {
         incidentRepository.findById(incidentId)
             .orElseThrow(() -> new ResourceNotFoundException("Incident not found with ID: " + incidentId));
 
-        List<PolicyDecisionResponse> decisions = incidentRepository.findPolicyDecisionsByIncidentId(incidentId)
-            .stream().map(PolicyDecisionResponse::from).toList();
-        return ResponseEntity.ok(decisions);
+        Map<String, PolicyDecisionResponse> distinct = new LinkedHashMap<>();
+        for (var dec : incidentRepository.findPolicyDecisionsByIncidentId(incidentId)) {
+            PolicyDecisionResponse resp = PolicyDecisionResponse.from(dec);
+            String key = Objects.toString(resp.policyRule(), "") + "|" + Objects.toString(resp.recommendedAction(), "");
+            distinct.putIfAbsent(key, resp);
+        }
+        return ResponseEntity.ok(new ArrayList<>(distinct.values()));
+    }
+
+    private List<IncidentStatusHistoryResponse> deduplicateCorrelationNoise(List<IncidentStatusHistoryResponse> raw) {
+        List<IncidentStatusHistoryResponse> result = new ArrayList<>(raw.size());
+        IncidentStatusHistoryResponse last = null;
+        for (IncidentStatusHistoryResponse item : raw) {
+            boolean isSameCorrelationNoOp = last != null
+                && "CORRELATION_ENGINE".equals(item.changedBy())
+                && "CORRELATION_ENGINE".equals(last.changedBy())
+                && Objects.equals(item.previousStatus(), item.newStatus())
+                && Objects.equals(item.previousStatus(), last.previousStatus())
+                && Objects.equals(item.newStatus(), last.newStatus());
+            if (!isSameCorrelationNoOp) {
+                result.add(item);
+                last = item;
+            }
+        }
+        return result;
     }
 
     @PatchMapping(value = {"/api/v1/security/incidents/{id}/status", "/security/incidents/{id}/status"}, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
