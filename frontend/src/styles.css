@@ -821,3 +821,50 @@ h1, h2, h3, h4, h5, h6 {
   font-weight: 500 !important;
 }
 
+/* shadcn/ui Dropdown (<select>) Styling */
+select.shadcn-input,
+select.shadcn-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border-input);
+  border-radius: 6px;
+  padding: 8px 32px 8px 12px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px 14px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+select.shadcn-input:hover:not(:disabled),
+select.shadcn-select:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  background-color: var(--bg-hover);
+}
+
+select.shadcn-input:focus,
+select.shadcn-select:focus {
+  outline: none;
+  border-color: var(--text-primary);
+  box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 3px var(--border-default);
+}
+
+select.shadcn-input:disabled,
+select.shadcn-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+select.shadcn-input option,
+select.shadcn-select option {
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+

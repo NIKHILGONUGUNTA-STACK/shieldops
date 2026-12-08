@@ -87,7 +87,10 @@ describe('IncidentDetailComponent', () => {
       'updateIncidentStatus',
       'addWafBan',
       'revokeSubject',
-      'createSoarTicket'
+      'createSoarTicket',
+      'getSoarTickets',
+      'getWafRules',
+      'evaluateIncidentPolicy'
     ]);
 
     authSpy = jasmine.createSpyObj('AuthService', ['isSecurityAdmin', 'isSecurityAnalyst', 'isAuthenticated']);
@@ -242,7 +245,34 @@ describe('IncidentDetailComponent', () => {
     apiSpy.getIncidentEvidence.and.returnValue(of([]));
     apiSpy.getIncidentHistory.and.returnValue(of([]));
     apiSpy.getIncidentPolicyDecisions.and.returnValue(of([]));
+    apiSpy.getSoarTickets.and.returnValue(of([]));
+    apiSpy.getWafRules.and.returnValue(of([]));
     apiSpy.revokeSubject.and.returnValue(of(void 0));
+    apiSpy.evaluateIncidentPolicy.and.returnValue(of({
+      id: 'dec-99',
+      incidentId: 'inc-123',
+      campaignId: null,
+      policyId: 'pol-1',
+      policyVersion: '1.0.0',
+      category: 'AUTHORIZATION',
+      riskLevel: 'HIGH',
+      recommendedAction: 'ESCALATE_INCIDENT',
+      enforcementLevel: 'ADVISORY',
+      rationale: 'High confidence BOLA escalation',
+      supportingEvidence: ['ev-1'],
+      identityContext: 'cust-uuid-456',
+      tenantId: 'default',
+      evidenceCompleteness: 'COMPLETE',
+      evidenceSnapshot: '{}',
+      status: 'RECOMMENDED',
+      analystUser: null,
+      analystAction: null,
+      analystRationale: null,
+      analystActionAt: null,
+      createdAt: '2026-10-27T08:15:00Z',
+      expiresAt: null,
+      updatedAt: '2026-10-27T08:15:00Z'
+    }));
     apiSpy.createSoarTicket.and.returnValue(of({
       id: 'TCK-1',
       incidentId: 'inc-123',
@@ -285,5 +315,9 @@ describe('IncidentDetailComponent', () => {
     });
     expect(component.pendingSoarAction()).toBeNull();
     expect(component.soarActionMessage()).toContain('SEC-999');
+
+    component.evaluatePolicy();
+    expect(apiSpy.evaluateIncidentPolicy).toHaveBeenCalledWith('inc-123');
+    expect(component.adaptiveEvaluation()?.recommendedAction).toBe('ESCALATE_INCIDENT');
   });
 });

@@ -160,5 +160,13 @@ describe('IncidentsListComponent', () => {
     expect(component.autoRefresh()).toBeTrue();
     component.toggleAutoRefresh();
     expect(component.autoRefresh()).toBeFalse();
+
+    component.applyQuickTriage('CRITICAL');
+    expect(component.selectedSeverity()).toBe('CRITICAL');
+    expect(component.selectedStatus()).toBe('');
+
+    component.applyQuickTriage('OPEN');
+    expect(component.selectedStatus()).toBe('OPEN');
+    expect(component.selectedSeverity()).toBe('');
   });
 });

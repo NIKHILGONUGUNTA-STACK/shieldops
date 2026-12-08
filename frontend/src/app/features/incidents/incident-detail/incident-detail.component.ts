@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, HostListener, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,9 @@ import {
   EvidenceResponse,
   IncidentStatusHistoryResponse,
   PolicyDecisionResponse,
+  AdaptivePolicyDecisionResponse,
+  SoarTicket,
+  WafBanRule,
   IncidentStatus,
   ProblemDetail
 } from '../../../core/models/security.models';
@@ -77,6 +80,14 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
             <div class="shadcn-meta-box">
               <div class="shadcn-meta-label">Target Entity</div>
               <div class="shadcn-meta-val shadcn-mono">{{ inc.targetEntityType }} : {{ inc.targetEntityValue }}</div>
+              <div class="shadcn-chips" style="margin-top: 6px;">
+                <a [routerLink]="['/events']" [queryParams]="eventsQueryParams()" class="shadcn-chip shadcn-mono">
+                  Events ↗
+                </a>
+                <a [routerLink]="['/threat-graph']" class="shadcn-chip shadcn-mono">
+                  Threat Graph ↗
+                </a>
+              </div>
             </div>
             <div class="shadcn-meta-box">
               <div class="shadcn-meta-label">Correlated Events</div>
@@ -127,6 +138,21 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
 
           <div *ngIf="soarActionMessage()" class="shadcn-alert-success">{{ soarActionMessage() }}</div>
           <div *ngIf="soarActionError()" class="shadcn-alert-destructive" style="margin-top: 10px;">{{ soarActionError() }}</div>
+
+          <div *ngIf="linkedTickets().length > 0 || activeBans().length > 0" class="shadcn-soar-links">
+            <div *ngIf="linkedTickets().length > 0" class="shadcn-meta-row">
+              <span class="shadcn-label">Linked SOAR Tickets ({{ linkedTickets().length }}):</span>
+              <span *ngFor="let t of linkedTickets()" class="shadcn-badge shadcn-mono">
+                {{ t.externalSystem }}: {{ t.externalTicketId }} ({{ t.status }})
+              </span>
+            </div>
+            <div *ngIf="activeBans().length > 0" class="shadcn-meta-row">
+              <span class="shadcn-label">Active WAF Bans ({{ activeBans().length }}):</span>
+              <span *ngFor="let b of activeBans()" class="shadcn-badge shadcn-mono">
+                {{ b.ipOrCidr }}
+              </span>
+            </div>
+          </div>
         </section>
 
         <!-- Two Column Forensics Grid -->
@@ -176,7 +202,26 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
             <section class="shadcn-card">
               <div class="shadcn-card-header">
                 <h2 class="shadcn-card-title">Policy Recommendations ({{ policyDecisions().length }})</h2>
-                <span class="shadcn-badge">Policy Engine</span>
+                <div class="shadcn-tags">
+                  <button
+                    type="button"
+                    class="shadcn-btn shadcn-btn-outline"
+                    style="padding: 4px 10px; font-size: 0.75rem;"
+                    (click)="evaluatePolicy()"
+                    [disabled]="evaluatingPolicy()"
+                  >
+                    {{ evaluatingPolicy() ? 'Evaluating...' : 'Evaluate Adaptive Policy' }}
+                  </button>
+                  <span class="shadcn-badge">Policy Engine</span>
+                </div>
+              </div>
+
+              <div *ngIf="adaptiveEvaluation() as evalRes" class="shadcn-subcard" style="margin-bottom: 10px; border-color: var(--accent-green-border);">
+                <div class="shadcn-subcard-head">
+                  <span class="shadcn-mono">Adaptive Action: {{ evalRes.recommendedAction }}</span>
+                  <span class="shadcn-badge">{{ evalRes.status }} · {{ evalRes.riskLevel }}</span>
+                </div>
+                <p class="shadcn-subcard-text">{{ evalRes.rationale }}</p>
               </div>
 
               <div *ngIf="policyDecisions().length === 0" class="shadcn-empty">
@@ -616,6 +661,14 @@ import { LoadingSpinnerComponent } from '../../../shared/components/loading-spin
       font-size: 0.8125rem;
       color: var(--text-muted);
     }
+    .shadcn-soar-links {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
     .shadcn-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -658,6 +711,10 @@ export class IncidentDetailComponent implements OnInit {
   readonly soarActionMessage = signal<string | null>(null);
   readonly soarActionError = signal<string | null>(null);
   readonly pendingSoarAction = signal<'BAN_IP' | 'REVOKE_SUBJECT' | 'CREATE_TICKET' | null>(null);
+  readonly linkedTickets = signal<SoarTicket[]>([]);
+  readonly activeBans = signal<WafBanRule[]>([]);
+  readonly evaluatingPolicy = signal<boolean>(false);
+  readonly adaptiveEvaluation = signal<AdaptivePolicyDecisionResponse | null>(null);
 
   selectedTargetStatus = '';
   transitionReason = '';
@@ -666,6 +723,15 @@ export class IncidentDetailComponent implements OnInit {
   ticketSystem: 'JIRA' | 'SERVICENOW' | 'PAGERDUTY' | 'SLACK' = 'JIRA';
   ticketTitle = '';
   ticketAssignee = '';
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.pendingSoarAction()) {
+      this.closeSoarModal();
+    } else if (this.showStatusModal()) {
+      this.closeStatusModal();
+    }
+  }
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
@@ -691,6 +757,7 @@ export class IncidentDetailComponent implements OnInit {
         this.loadEvidence(id);
         this.loadHistory(id);
         this.loadPolicyDecisions(id);
+        this.loadLinkedSoarState(inc);
       },
       error: (err: ProblemDetail) => {
         this.error.set(err);
@@ -717,6 +784,45 @@ export class IncidentDetailComponent implements OnInit {
     this.api.getIncidentPolicyDecisions(id).subscribe({
       next: (data) => this.policyDecisions.set(data),
       error: (err) => console.warn('[Aegis SOC] Failed to load policy decisions:', err)
+    });
+  }
+
+  private loadLinkedSoarState(inc: IncidentResponse): void {
+    if (this.api.getSoarTickets) {
+      this.api.getSoarTickets().subscribe({
+        next: (tickets) => this.linkedTickets.set((tickets || []).filter(t => t.incidentId === inc.id)),
+        error: () => this.linkedTickets.set([])
+      });
+    }
+    if (this.api.getWafRules) {
+      this.api.getWafRules().subscribe({
+        next: (rules) => this.activeBans.set((rules || []).filter(r => r.incidentId === inc.id || r.ipOrCidr === inc.targetEntityValue)),
+        error: () => this.activeBans.set([])
+      });
+    }
+  }
+
+  eventsQueryParams(): Record<string, string> {
+    const inc = this.incident();
+    if (!inc) return {};
+    return this.isIpEntity() ? { sourceIp: inc.targetEntityValue } : { customerId: inc.targetEntityValue };
+  }
+
+  evaluatePolicy(): void {
+    const id = this.incidentId();
+    if (!id) return;
+    this.evaluatingPolicy.set(true);
+    this.soarActionError.set(null);
+    this.api.evaluateIncidentPolicy(id).subscribe({
+      next: (res) => {
+        this.evaluatingPolicy.set(false);
+        this.adaptiveEvaluation.set(res);
+        this.loadPolicyDecisions(id);
+      },
+      error: (err: ProblemDetail) => {
+        this.evaluatingPolicy.set(false);
+        this.soarActionError.set(err?.detail || 'Failed to evaluate adaptive policy.');
+      }
     });
   }
 
@@ -790,6 +896,7 @@ export class IncidentDetailComponent implements OnInit {
         this.soarBusy.set(false);
         this.pendingSoarAction.set(null);
         this.soarActionMessage.set(`Dynamic WAF ban ${rule.id} applied for ${rule.ipOrCidr}.`);
+        this.loadLinkedSoarState(inc);
       },
       error: (err: ProblemDetail) => {
         this.soarBusy.set(false);
@@ -843,6 +950,7 @@ export class IncidentDetailComponent implements OnInit {
         this.soarBusy.set(false);
         this.pendingSoarAction.set(null);
         this.soarActionMessage.set(`Dispatched SOAR ticket ${ticket.externalTicketId} (${ticket.status}).`);
+        this.loadLinkedSoarState(inc);
       },
       error: (err: ProblemDetail) => {
         this.soarBusy.set(false);

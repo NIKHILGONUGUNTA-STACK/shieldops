@@ -39,6 +39,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           </p>
         </div>
         <div class="shadcn-header-actions">
+          <span *ngIf="lastSyncedAt() as synced" class="shadcn-mono shadcn-muted shadcn-synced-label">
+            Synced {{ formatTimeOnly(synced) }}
+          </span>
           <button
             type="button"
             (click)="toggleAutoRefresh()"
@@ -46,6 +49,14 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
             [class.shadcn-btn-active]="autoRefresh()"
           >
             {{ autoRefresh() ? 'Auto-refresh: ON (30s)' : 'Auto-refresh: OFF' }}
+          </button>
+          <button
+            type="button"
+            (click)="exportCsv()"
+            class="shadcn-btn shadcn-btn-outline"
+            [disabled]="filteredIncidents().length === 0"
+          >
+            Export CSV
           </button>
           <button type="button" (click)="refresh()" class="shadcn-btn shadcn-btn-outline" [disabled]="loading()">
             {{ loading() ? 'Refreshing...' : 'Refresh Queue' }}
@@ -76,6 +87,42 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           <div class="shadcn-card-hint">On page {{ currentPage() + 1 }}</div>
         </div>
       </section>
+
+      <!-- Quick Triage Pills -->
+      <div class="shadcn-triage-pills" role="group" aria-label="Quick triage filters">
+        <button
+          type="button"
+          class="shadcn-pill"
+          [class.shadcn-pill-active]="!selectedStatus() && !selectedSeverity()"
+          (click)="applyQuickTriage('ALL')"
+        >
+          All Queue
+        </button>
+        <button
+          type="button"
+          class="shadcn-pill"
+          [class.shadcn-pill-active]="selectedStatus() === 'OPEN' && !selectedSeverity()"
+          (click)="applyQuickTriage('OPEN')"
+        >
+          Open
+        </button>
+        <button
+          type="button"
+          class="shadcn-pill"
+          [class.shadcn-pill-active]="selectedStatus() === 'INVESTIGATING' && !selectedSeverity()"
+          (click)="applyQuickTriage('INVESTIGATING')"
+        >
+          Investigating
+        </button>
+        <button
+          type="button"
+          class="shadcn-pill"
+          [class.shadcn-pill-active]="selectedSeverity() === 'CRITICAL'"
+          (click)="applyQuickTriage('CRITICAL')"
+        >
+          Critical Only
+        </button>
+      </div>
 
       <!-- Filter & Search Card -->
       <section class="shadcn-card">
@@ -260,8 +307,38 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     }
     .shadcn-header-actions {
       display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+    }
+    .shadcn-synced-label {
+      font-size: 0.75rem;
+      padding-right: 4px;
+    }
+    .shadcn-triage-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shadcn-pill {
+      border: 1px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border-radius: 9999px;
+      padding: 6px 14px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .shadcn-pill:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+    .shadcn-pill-active {
+      background: var(--text-primary);
+      color: var(--text-inverse);
+      border-color: var(--text-primary);
     }
     .shadcn-btn-active {
       border-color: var(--text-primary);
@@ -345,7 +422,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     }
     .shadcn-select-compact {
       width: auto;
-      padding: 4px 8px;
+      padding: 5px 28px 5px 10px;
       font-size: 0.8125rem;
     }
     .shadcn-btn {
@@ -459,6 +536,7 @@ export class IncidentsListComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
 
   readonly autoRefresh = signal<boolean>(false);
+  readonly lastSyncedAt = signal<Date | null>(null);
   private refreshTimerId: ReturnType<typeof setInterval> | null = null;
 
   readonly loading = signal<boolean>(true);
@@ -538,6 +616,7 @@ export class IncidentsListComponent implements OnInit, OnDestroy {
           incidents: list,
           content: list
         });
+        this.lastSyncedAt.set(new Date());
         this.loading.set(false);
       },
       error: (err: ProblemDetail) => {
@@ -634,6 +713,61 @@ export class IncidentsListComponent implements OnInit, OnDestroy {
       this.selectedSortBy() !== 'lastEventAt' ||
       this.selectedSortDirection() !== 'DESC'
     );
+  }
+
+  applyQuickTriage(preset: 'ALL' | 'OPEN' | 'INVESTIGATING' | 'CRITICAL'): void {
+    this.currentPage.set(0);
+    if (preset === 'ALL') {
+      this.selectedStatus.set('');
+      this.selectedSeverity.set('');
+    } else if (preset === 'OPEN' || preset === 'INVESTIGATING') {
+      this.selectedStatus.set(preset);
+      this.selectedSeverity.set('');
+    } else if (preset === 'CRITICAL') {
+      this.selectedStatus.set('');
+      this.selectedSeverity.set('CRITICAL');
+    }
+    this.updateUrlParams();
+  }
+
+  exportCsv(): void {
+    const rows = this.filteredIncidents();
+    if (rows.length === 0) return;
+
+    const escapeCsv = (val: unknown): string => {
+      const str = String(val ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
+    };
+
+    const headers = ['ID', 'Severity', 'Status', 'Rule ID', 'Category', 'Target Type', 'Target Value', 'Event Count', 'First Detected', 'Last Active', 'Summary'];
+    const lines = [
+      headers.join(','),
+      ...rows.map(r => [
+        escapeCsv(r.id),
+        escapeCsv(r.severity),
+        escapeCsv(r.status),
+        escapeCsv(r.ruleId),
+        escapeCsv(r.threatCategory),
+        escapeCsv(r.targetEntityType),
+        escapeCsv(r.targetEntityValue),
+        escapeCsv(r.eventCount),
+        escapeCsv(r.firstDetectedAt),
+        escapeCsv(r.lastEventAt),
+        escapeCsv(r.summary)
+      ].join(','))
+    ];
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `aegis-incidents-page-${this.currentPage() + 1}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  formatTimeOnly(date: Date): string {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
 
   refresh(): void {
