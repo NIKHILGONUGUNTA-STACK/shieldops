@@ -89,6 +89,14 @@ aegis:
       enabled: ${AEGIS_SEED_BASELINE_ENABLED:true}
   security:
     internal-secret: ${AEGIS_INTERNAL_SECRET:aegis-internal-trust-secret-key-32chars!}
+    soar-webhook-secret: ${AEGIS_SOAR_WEBHOOK_SECRET:aegis-dev-soar-webhook-secret-32chars}
+    jwt:
+      allowed-issuer-suffixes: ${AEGIS_JWT_ALLOWED_ISSUER_SUFFIXES:/realms/aegis,/realms/aegis-dev}
+      required-audience: ${AEGIS_JWT_REQUIRED_AUDIENCE:}
+    cors:
+      allowed-origin-patterns: ${AEGIS_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+    websocket:
+      permit-all: ${AEGIS_WS_PERMIT_ALL:true}
   telemetry:
     redis-stream: aegis:stream:api-events
     drain-interval-ms: 2000

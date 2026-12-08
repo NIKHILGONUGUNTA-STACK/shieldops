@@ -26,6 +26,7 @@ import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -41,36 +42,60 @@ public class SecurityConfig {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    @Value("#{'${aegis.security.jwt.allowed-issuer-suffixes:/realms/aegis,/realms/aegis-dev}'.split(',')}")
+    private List<String> allowedIssuerSuffixes;
+
+    @Value("${aegis.security.jwt.required-audience:}")
+    private String requiredAudience;
+
+    @Value("#{'${aegis.security.cors.allowed-origin-patterns:http://localhost:*,http://127.0.0.1:*}'.split(',')}")
+    private List<String> allowedOriginPatterns;
+
+    @Value("${aegis.security.websocket.permit-all:true}")
+    private boolean websocketPermitAll;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .cors(Customizer.withDefaults())
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/ws/**").permitAll()
-                .requestMatchers("/transfers/**", "/api/v1/transfers/**").hasRole("CUSTOMER")
-                .requestMatchers(
-                    "/customers/**", "/api/v1/customers/**",
-                    "/accounts/**", "/api/v1/accounts/**",
-                    "/beneficiaries/**", "/api/v1/beneficiaries/**",
-                    "/transactions/**", "/api/v1/transactions/**"
-                ).hasAnyRole("CUSTOMER", "SECURITY_ANALYST", "SECURITY_ADMIN")
-                .requestMatchers(
-                    "/api/v1/security/soar/tickets/callback",
-                    "/api/v1/security/soar/challenge/verify",
-                    "/api/v1/security/soar/challenge/status/**"
-                ).permitAll()
-                .requestMatchers(
-                    "/admin/**", "/api/v1/admin/**",
-                    "/security/**", "/api/v1/security/**",
-                    "/soc/**", "/api/v1/soc/**",
-                    "/simulation/**", "/api/v1/simulation/**"
-                ).hasAnyRole("SECURITY_ANALYST", "SECURITY_ADMIN")
-                .anyRequest().authenticated()
+            .headers(headers -> headers
+                .frameOptions(frame -> frame.deny())
+                .contentTypeOptions(Customizer.withDefaults())
+                .referrerPolicy(ref -> ref.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .contentSecurityPolicy(csp -> csp.policyDirectives("default-src 'self'; frame-ancestors 'none'; object-src 'none'"))
             )
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .authorizeHttpRequests(auth -> {
+                auth
+                    .requestMatchers("/actuator/health/**", "/actuator/info", "/actuator/prometheus").permitAll()
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                if (websocketPermitAll) {
+                    auth.requestMatchers("/ws/**").permitAll();
+                } else {
+                    auth.requestMatchers("/ws/**").authenticated();
+                }
+                auth
+                    .requestMatchers("/transfers/**", "/api/v1/transfers/**").hasRole("CUSTOMER")
+                    .requestMatchers(
+                        "/customers/**", "/api/v1/customers/**",
+                        "/accounts/**", "/api/v1/accounts/**",
+                        "/beneficiaries/**", "/api/v1/beneficiaries/**",
+                        "/transactions/**", "/api/v1/transactions/**"
+                    ).hasAnyRole("CUSTOMER", "SECURITY_ANALYST", "SECURITY_ADMIN")
+                    .requestMatchers(
+                        "/api/v1/security/soar/tickets/callback",
+                        "/api/v1/security/soar/challenge/verify",
+                        "/api/v1/security/soar/challenge/status/**"
+                    ).permitAll()
+                    .requestMatchers(
+                        "/admin/**", "/api/v1/admin/**",
+                        "/security/**", "/api/v1/security/**",
+                        "/soc/**", "/api/v1/soc/**",
+                        "/simulation/**", "/api/v1/simulation/**"
+                    ).hasAnyRole("SECURITY_ANALYST", "SECURITY_ADMIN")
+                    .anyRequest().authenticated();
+            })
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 .authenticationEntryPoint((request, response, authException) -> {
@@ -106,10 +131,20 @@ public class SecurityConfig {
         OAuth2TokenValidator<Jwt> withTimestamp = new JwtTimestampValidator();
         OAuth2TokenValidator<Jwt> issuerValidator = token -> {
             String issuer = token.getIssuer() != null ? token.getIssuer().toString() : "";
-            if (issuer.endsWith("/realms/aegis-dev")) {
-                return OAuth2TokenValidatorResult.success();
+            boolean validIssuer = allowedIssuerSuffixes != null && allowedIssuerSuffixes.stream()
+                .map(String::trim)
+                .filter(s -> !s.isEmpty())
+                .anyMatch(issuer::endsWith);
+            if (!validIssuer) {
+                return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Invalid issuer", null));
             }
-            return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Invalid issuer: " + issuer, null));
+            if (requiredAudience != null && !requiredAudience.isBlank()) {
+                List<String> audiences = token.getAudience();
+                if (audiences == null || !audiences.contains(requiredAudience.trim())) {
+                    return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Missing required audience", null));
+                }
+            }
+            return OAuth2TokenValidatorResult.success();
         };
         OAuth2TokenValidator<Jwt> delegatingValidator = new DelegatingOAuth2TokenValidator<>(withTimestamp, issuerValidator);
         jwtDecoder.setJwtValidator(delegatingValidator);
@@ -126,10 +161,10 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(List.of(
-            "http://localhost:*",
-            "http://127.0.0.1:*"
-        ));
+        List<String> origins = allowedOriginPatterns != null
+            ? allowedOriginPatterns.stream().map(String::trim).filter(s -> !s.isEmpty()).toList()
+            : List.of();
+        configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("X-Correlation-Id", "Location", "Idempotency-Key"));

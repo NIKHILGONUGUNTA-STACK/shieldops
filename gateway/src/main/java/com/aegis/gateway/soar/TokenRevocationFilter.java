@@ -1,5 +1,6 @@
 package com.aegis.gateway.soar;
 
+import com.aegis.gateway.policycontrol.PolicyKillSwitchService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -34,6 +35,7 @@ public class TokenRevocationFilter extends OncePerRequestFilter {
     private final TokenRevocationService tokenRevocationService;
     private final DynamicWafService dynamicWafService;
     private final ObjectMapper objectMapper;
+    private PolicyKillSwitchService policyKillSwitchService;
 
     @Autowired
     public TokenRevocationFilter(
@@ -43,6 +45,11 @@ public class TokenRevocationFilter extends OncePerRequestFilter {
         this.tokenRevocationService = tokenRevocationService;
         this.dynamicWafService = dynamicWafService;
         this.objectMapper = objectMapper;
+    }
+
+    @Autowired(required = false)
+    public void setPolicyKillSwitchService(PolicyKillSwitchService policyKillSwitchService) {
+        this.policyKillSwitchService = policyKillSwitchService;
     }
 
     @Override
@@ -71,15 +78,20 @@ public class TokenRevocationFilter extends OncePerRequestFilter {
         // 1. Dynamic WAF IP Ban check
         String clientIp = extractClientIp(request);
         if (dynamicWafService.isBanned(clientIp)) {
-            log.warn("Blocked request from banned IP: {} to {} {}", clientIp, request.getMethod(), request.getRequestURI());
-            respondProblemDetail(
-                    response,
-                    HttpStatus.FORBIDDEN,
-                    "Forbidden - IP Banned",
-                    "https://aegis.dev/errors/ip-banned",
-                    "Client IP address " + clientIp + " has been temporarily banned by Aegis Autonomous SOAR."
-            );
-            return;
+            if (policyKillSwitchService != null && policyKillSwitchService.isShadowMode()) {
+                log.warn("SHADOW_AUDIT_ONLY Kill-Switch active: allowing banned IP {} to {} {}", clientIp, request.getMethod(), request.getRequestURI());
+                response.setHeader("X-Aegis-KillSwitch", PolicyKillSwitchService.MODE_SHADOW);
+            } else {
+                log.warn("Blocked request from banned IP: {} to {} {}", clientIp, request.getMethod(), request.getRequestURI());
+                respondProblemDetail(
+                        response,
+                        HttpStatus.FORBIDDEN,
+                        "Forbidden - IP Banned",
+                        "https://aegis.dev/errors/ip-banned",
+                        "Client IP address " + clientIp + " has been temporarily banned by Aegis Autonomous SOAR."
+                );
+                return;
+            }
         }
 
         // 2. Token Revocation check

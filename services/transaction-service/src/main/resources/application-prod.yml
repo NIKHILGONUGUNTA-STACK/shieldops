@@ -1,0 +1,5 @@
+aegis:
+  security:
+    enforce-internal-trust: true
+    internal-secret: ${AEGIS_INTERNAL_SECRET}
+    max-drift-seconds: 60

@@ -1,11 +1,16 @@
 package com.aegis.gateway.soar;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.*;
 
@@ -20,6 +25,8 @@ public class SoarController {
     private final TokenRevocationService tokenRevocationService;
     private final SoarTicketingService ticketingService;
     private final AdaptiveChallengeService challengeService;
+    @Value("${aegis.security.soar-webhook-secret:aegis-dev-soar-webhook-secret-32chars}")
+    private String soarWebhookSecret = "aegis-dev-soar-webhook-secret-32chars";
 
     @Autowired
     public SoarController(
@@ -31,6 +38,10 @@ public class SoarController {
         this.tokenRevocationService = tokenRevocationService;
         this.ticketingService = ticketingService;
         this.challengeService = challengeService;
+    }
+
+    public void setSoarWebhookSecret(String soarWebhookSecret) {
+        this.soarWebhookSecret = soarWebhookSecret;
     }
 
     // ------------------------------------------------------------------------
@@ -136,13 +147,38 @@ public class SoarController {
     public record WebhookCallbackRequest(String externalTicketId, String status, String comment) {}
 
     @PostMapping("/tickets/callback")
-    public ResponseEntity<SoarTicket> handleTicketCallback(@RequestBody WebhookCallbackRequest request) {
+    public ResponseEntity<SoarTicket> handleTicketCallback(
+            @RequestHeader(value = "X-Webhook-Signature", required = false) String signature,
+            @RequestBody WebhookCallbackRequest request) {
+        if (!isValidWebhookSignature(signature, request)) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
         Optional<SoarTicket> updated = ticketingService.handleCallback(
                 request.externalTicketId(),
                 request.status(),
                 request.comment()
         );
         return updated.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    private boolean isValidWebhookSignature(String signature, WebhookCallbackRequest request) {
+        if (signature == null || signature.isBlank() || request == null || soarWebhookSecret == null || soarWebhookSecret.isBlank()) {
+            return false;
+        }
+        try {
+            String canonical = (request.externalTicketId() != null ? request.externalTicketId() : "") + "|"
+                    + (request.status() != null ? request.status() : "") + "|"
+                    + (request.comment() != null ? request.comment() : "");
+            Mac mac = Mac.getInstance("HmacSHA256");
+            mac.init(new SecretKeySpec(soarWebhookSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            String expected = HexFormat.of().formatHex(mac.doFinal(canonical.getBytes(StandardCharsets.UTF_8)));
+            return MessageDigest.isEqual(
+                    expected.getBytes(StandardCharsets.UTF_8),
+                    signature.trim().getBytes(StandardCharsets.UTF_8)
+            );
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------------

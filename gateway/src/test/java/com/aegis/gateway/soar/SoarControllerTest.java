@@ -44,6 +44,9 @@ class SoarControllerTest {
     @Autowired
     private AdaptiveChallengeService challengeService;
 
+    @org.springframework.beans.factory.annotation.Value("${aegis.security.soar-webhook-secret:aegis-dev-soar-webhook-secret-32chars}")
+    private String soarWebhookSecret;
+
     @MockitoBean
     private JwtDecoder jwtDecoder;
 
@@ -203,14 +206,24 @@ class SoarControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(greaterThanOrEqualTo(1))));
 
-        // Public webhook callback
+        // Signed webhook callback
         SoarController.WebhookCallbackRequest callbackReq = new SoarController.WebhookCallbackRequest(
                 createdTicket.externalTicketId(),
                 "IN_PROGRESS",
                 "Investigating incident in Jira"
         );
+        String canonical = createdTicket.externalTicketId() + "|IN_PROGRESS|Investigating incident in Jira";
+        javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(
+                soarWebhookSecret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                "HmacSHA256"
+        ));
+        String signature = java.util.HexFormat.of().formatHex(
+                mac.doFinal(canonical.getBytes(java.nio.charset.StandardCharsets.UTF_8))
+        );
 
         mockMvc.perform(post("/api/v1/security/soar/tickets/callback")
+                        .header("X-Webhook-Signature", signature)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(callbackReq)))
                 .andExpect(status().isOk())

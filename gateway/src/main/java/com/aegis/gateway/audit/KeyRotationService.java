@@ -37,6 +37,10 @@ public class KeyRotationService {
         return computeHmacHex(activeKey, payload != null ? payload : "");
     }
 
+    public String getActiveKey() {
+        return activeKey;
+    }
+
     public boolean verifyHmacSha256(String payload, String signatureHex) {
         if (signatureHex == null || signatureHex.isBlank()) {
             return false;

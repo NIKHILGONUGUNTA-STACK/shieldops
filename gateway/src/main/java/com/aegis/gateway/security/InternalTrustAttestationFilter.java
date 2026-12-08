@@ -1,9 +1,11 @@
 package com.aegis.gateway.security;
 
+import com.aegis.gateway.audit.KeyRotationService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -22,9 +24,16 @@ import java.util.stream.Collectors;
 @Order(Ordered.LOWEST_PRECEDENCE - 10)
 public class InternalTrustAttestationFilter extends OncePerRequestFilter {
     private final String internalSecret;
+    private KeyRotationService keyRotationService;
 
+    @Autowired
     public InternalTrustAttestationFilter(@Value("${aegis.security.internal-secret:aegis-internal-trust-secret-key-32chars!}") String internalSecret) {
         this.internalSecret = internalSecret;
+    }
+
+    @Autowired(required = false)
+    public void setKeyRotationService(KeyRotationService keyRotationService) {
+        this.keyRotationService = keyRotationService;
     }
 
     @Override
@@ -51,8 +60,9 @@ public class InternalTrustAttestationFilter extends OncePerRequestFilter {
         String httpMethod = request.getMethod();
         String requestPath = request.getRequestURI();
 
+        String signingSecret = keyRotationService != null ? keyRotationService.getActiveKey() : internalSecret;
         String attestation = TrustTokenUtils.buildAttestationHeader(
-            correlationId, userId, customerId, rolesStr, httpMethod, requestPath, internalSecret
+            correlationId, userId, customerId, rolesStr, httpMethod, requestPath, signingSecret
         );
 
         HeaderMapRequestWrapper wrapper;

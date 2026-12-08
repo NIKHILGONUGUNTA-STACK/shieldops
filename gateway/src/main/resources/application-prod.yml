@@ -1,0 +1,22 @@
+# Production profile: fail-fast on missing secrets, strict JWT audience/issuer,
+# explicit CORS origins, authenticated WebSockets, and enforced East-West mTLS.
+spring:
+  datasource:
+    password: ${DB_PASSWORD}
+
+aegis:
+  seed:
+    baseline:
+      enabled: false
+  security:
+    internal-secret: ${AEGIS_INTERNAL_SECRET}
+    soar-webhook-secret: ${AEGIS_SOAR_WEBHOOK_SECRET}
+    jwt:
+      allowed-issuer-suffixes: ${AEGIS_JWT_ALLOWED_ISSUER_SUFFIXES:/realms/aegis}
+      required-audience: ${AEGIS_JWT_REQUIRED_AUDIENCE:aegis-gateway}
+    cors:
+      allowed-origin-patterns: ${AEGIS_CORS_ALLOWED_ORIGINS}
+    websocket:
+      permit-all: false
+  mesh:
+    strict-mtls: true
